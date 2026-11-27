@@ -1,5 +1,6 @@
 export type Tipo = 'Normal' | 'Aquecimento' | 'Drop set' | 'Falha';
 export const TIPOS: Tipo[] = ['Normal', 'Aquecimento', 'Drop set', 'Falha'];
+export const ACADEMIAS = ['Selfit Arena', 'Selfit Nordestão', 'Selfit Antônio Basílio'];
 export const DIVISOES = ['Push', 'Pull', 'Legs/Lower', 'Upper', 'Arms/Delts', 'Treino'];
 export const GRUPOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Quadríceps', 'Posterior', 'Glúteos', 'Panturrilha', 'Abdômen', 'Antebraço'];
 export const EQUIPAMENTOS = ['Barra', 'Halter', 'Máquina', 'Polia', 'Smith', 'Peso corporal', 'Outro'];
@@ -25,7 +26,7 @@ export interface SerieHist {
 
 export interface SetDraft { uid: string; carga: string; reps: string; rpe: string; tipo: Tipo; feito: boolean }
 export interface ExDraft { uid: string; exercicioId: string; nome: string; descanso: number; alvo: string | null; obs: string | null; sets: SetDraft[] }
-export interface ActiveWorkout { uid: string; fichaId: string | null; nome: string; divisao: string; inicio: number; exercicios: ExDraft[]; obs: string }
+export interface ActiveWorkout { uid: string; fichaId: string | null; nome: string; divisao: string; inicio: number; exercicios: ExDraft[]; obs: string; academia?: string | null }
 
 export interface SeriePayload { uid: string; exercicioId: string; exercicioNome: string; n: number; carga: number; reps: number; rpe: number | null; tipo: string; pr: boolean }
-export interface TreinoPayload { uid: string; data: string; divisao: string; duracaoMin: number; obs?: string; sets: number; prs: number; series: SeriePayload[]; nome: string }
+export interface TreinoPayload { uid: string; data: string; divisao: string; duracaoMin: number; obs?: string; academia?: string | null; sets: number; prs: number; series: SeriePayload[]; nome: string }

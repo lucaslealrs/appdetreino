@@ -180,6 +180,22 @@ export async function createExercicio(e: Omit<Exercicio, 'id'>) {
 
 // ---------------- treino ativo ----------------
 
+const ultimaAcademia = () => {
+  try {
+    return localStorage.getItem('academia');
+  } catch {
+    return null;
+  }
+};
+export function setAcademia(a: string | null) {
+  try {
+    if (a) localStorage.setItem('academia', a);
+  } catch {
+    /* ok */
+  }
+  updateActive((w) => ({ ...w, academia: a }));
+}
+
 export function startWorkout(fichaId: string | null, divisao = 'Treino') {
   const cat = state.catalog;
   const ficha = cat?.fichas.find((f) => f.id === fichaId) ?? null;
@@ -191,6 +207,7 @@ export function startWorkout(fichaId: string | null, divisao = 'Treino') {
     divisao: ficha?.divisao ?? divisao,
     inicio: Date.now(),
     obs: '',
+    academia: ultimaAcademia(),
     exercicios: (ficha?.itens ?? [])
       .filter((it) => exById.has(it.exercicioId))
       .map((it) => ({
@@ -262,6 +279,7 @@ export function finishWorkout() {
     divisao: w.divisao,
     duracaoMin: Math.max(1, Math.round((Date.now() - w.inicio) / 60000)),
     obs: w.obs.trim() || undefined,
+    academia: w.academia ?? null,
     sets: series.filter((s) => isWork(s.tipo)).length,
     prs,
     series,

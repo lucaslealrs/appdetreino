@@ -36,6 +36,7 @@ export interface TreinoPayload {
   divisao: string;
   duracaoMin: number;
   obs?: string;
+  academia?: string | null;
   sets: number;
   prs: number;
   series: SeriePayload[];
@@ -230,6 +231,7 @@ export async function saveTreino(n: Notion, t: TreinoPayload) {
     'Duração Musculação (Minutos)': { number: Math.round(t.duracaoMin) },
   };
   if (t.obs) props.Obs = { rich_text: rt(t.obs) };
+  if (t.academia) props.Academia = { select: { name: t.academia } };
 
   if (row) {
     row = await n.call(`/pages/${row.id}`, 'PATCH', { properties: props });

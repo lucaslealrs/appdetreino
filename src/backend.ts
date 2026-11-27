@@ -247,6 +247,7 @@ export function mcpBackend(mcp: any): Backend {
         PRs: t.prs,
         'Duração Musculação (Minutos)': Math.round(t.duracaoMin),
         ...(t.obs ? { Obs: t.obs } : {}),
+        ...(t.academia ? { Academia: t.academia } : {}),
       };
       const acharLinha = async () => {
         const doDia = (await rows(DS.registro, [dateF('date_is', t.data)])).results;

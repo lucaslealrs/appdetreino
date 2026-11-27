@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { cancelWorkout, finishWorkout, newSet, updateActive, useStore } from '../store';
+import { cancelWorkout, finishWorkout, newSet, setAcademia, updateActive, useStore } from '../store';
 import { fmtDuration, fmtKg, lastSession, localDate } from '../lib';
 import { startRest } from '../timer';
-import { TIPOS, type ExDraft, type SerieHist, type SetDraft } from '../types';
+import { ACADEMIAS, TIPOS, type ExDraft, type SerieHist, type SetDraft } from '../types';
 import { ExercisePicker } from './ExercisePicker';
 import { ICheck, IMore, IPlus } from './icons';
 import { Sheet } from './Sheet';
@@ -77,6 +77,14 @@ export function Workout({ go }: { go: (tab: string) => void }) {
             <div className="clock">⏱ {fmtDuration(Date.now() - active.inicio)} · {feitas}/{total} séries</div>
           </div>
           <button className="btn primary" onClick={finalizar}>Finalizar</button>
+        </div>
+        <div className="seg" style={{ marginTop: 8 }} role="group" aria-label="Academia">
+          {ACADEMIAS.map((a) => (
+            <button key={a} className={active.academia === a ? 'on' : ''}
+              onClick={() => setAcademia(active.academia === a ? null : a)}>
+              {a.replace('Selfit ', '')}
+            </button>
+          ))}
         </div>
       </div>
 
