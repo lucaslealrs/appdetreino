@@ -32,7 +32,16 @@ Sem internet, o treino fica na fila do aparelho e é enviado quando a conexão v
 **PR** = nunca antes você fez carga ≥ e reps ≥ nesse exercício (a 1ª vez não conta).
 Aquecimentos não contam em Sets nem PRs.
 
-## Publicar na Vercel
+## Versão dentro do Claude (recomendada)
+
+`npm run build:artifact` gera `dist-artifact/treino.html`, publicado como artifact no Claude.
+Lá o app usa o conector do Notion do próprio usuário (sem servidor, sem chave). Ver `src/backend.ts`.
+
+Recursos: fichas editáveis no app, catálogo de exercícios, cronômetro de descanso, sugestão de
+progressão de carga, PRs, meta anual de 260 dias (lida do Registro), frequência de 16 semanas,
+séries por grupo muscular, gráficos por exercício, academia e peso corporal no Registro.
+
+## Publicar na Vercel (alternativa)
 
 1. **Integração do Notion**: em <https://www.notion.so/profile/integrations> crie uma
    integração interna, copie o token. Na página *Musculação 2026* → `•••` → *Conexões* →

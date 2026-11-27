@@ -12,3 +12,4 @@ export const IBack = () => <svg {...base}><path d="m15 18-6-6 6-6" /></svg>;
 export const IPlay = () => <svg {...base}><path d="M7 5v14l11-7z" fill="currentColor" /></svg>;
 export const ITrophy = () => <svg {...base} width={14} height={14}><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3" /></svg>;
 export const ISearch = () => <svg {...base}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>;
+export const IEdit = () => <svg {...base}><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>;

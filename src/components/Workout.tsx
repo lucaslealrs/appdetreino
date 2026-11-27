@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cancelWorkout, finishWorkout, newSet, setAcademia, updateActive, useStore } from '../store';
-import { fmtDuration, fmtKg, lastSession, localDate } from '../lib';
+import { fmtDuration, fmtKg, isWork, lastSession, localDate, parseNum } from '../lib';
 import { startRest } from '../timer';
 import { ACADEMIAS, TIPOS, type ExDraft, type SerieHist, type SetDraft } from '../types';
 import { ExercisePicker } from './ExercisePicker';
@@ -13,6 +13,9 @@ export function Workout({ go }: { go: (tab: string) => void }) {
   const series = useStore((s) => s.series);
   const [picker, setPicker] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
+  const [fim, setFim] = useState(false);
+  const catalog = useStore((s) => s.catalog);
+  const equip = useMemo(() => new Map(catalog?.exercicios.map((e) => [e.id, e.equipamento])), [catalog]);
   const [, tick] = useState(0);
 
   useEffect(() => {
@@ -48,7 +51,6 @@ export function Workout({ go }: { go: (tab: string) => void }) {
     updateActive((w) => ({ ...w, exercicios: w.exercicios.map((e) => (e.uid === uid ? fn(e) : e)) }));
 
   async function finalizar() {
-    const naoFeitas = total - feitas;
     if (!feitas) {
       if (await ask('Nenhuma série marcada como feita. Descartar o treino?', { ok: 'Descartar', danger: true })) {
         cancelWorkout();
@@ -56,13 +58,7 @@ export function Workout({ go }: { go: (tab: string) => void }) {
       }
       return;
     }
-    const msg = naoFeitas
-      ? `Finalizar? ${naoFeitas} série(s) não marcada(s) serão descartadas.`
-      : 'Finalizar e salvar no Notion?';
-    if (await ask(msg, { ok: 'Finalizar' })) {
-      finishWorkout();
-      go('inicio');
-    }
+    setFim(true);
   }
 
   const menuEx = active.exercicios.find((e) => e.uid === menu);
@@ -93,6 +89,7 @@ export function Workout({ go }: { go: (tab: string) => void }) {
           key={ex.uid}
           ex={ex}
           prev={prevByEx.get(ex.exercicioId) ?? []}
+          equipamento={equip.get(ex.exercicioId) ?? null}
           onChange={(fn) => setEx(ex.uid, fn)}
           onMenu={() => setMenu(ex.uid)}
         />
@@ -100,11 +97,6 @@ export function Workout({ go }: { go: (tab: string) => void }) {
 
       <button className="btn block" onClick={() => setPicker(true)}><IPlus /> Adicionar exercício</button>
 
-      <label className="field">
-        Observações do treino
-        <textarea className="input" rows={2} value={active.obs} placeholder="Opcional — vai para o campo Obs no Notion"
-          onChange={(e) => updateActive((w) => ({ ...w, obs: e.target.value }))} />
-      </label>
 
       <button className="btn ghost danger" onClick={async () => {
         if (await ask('Descartar este treino? Nada será salvo.', { ok: 'Descartar', danger: true })) {
@@ -114,6 +106,8 @@ export function Workout({ go }: { go: (tab: string) => void }) {
       }}>
         Descartar treino
       </button>
+
+      {fim && <FinishSheet onClose={() => setFim(false)} onDone={() => go('inicio')} feitas={feitas} total={total} />}
 
       {picker && (
         <ExercisePicker
@@ -172,9 +166,38 @@ export function Workout({ go }: { go: (tab: string) => void }) {
 
 const TIPO_LABEL: Record<string, string> = { Aquecimento: 'A', 'Drop set': 'D', Falha: 'F' };
 
-function ExerciseCard({ ex, prev, onChange, onMenu }: {
+function FinishSheet({ onClose, onDone, feitas, total }: { onClose: () => void; onDone: () => void; feitas: number; total: number }) {
+  const active = useStore((s) => s.active)!;
+  const [peso, setPeso] = useState('');
+  const naoFeitas = total - feitas;
+  return (
+    <Sheet title="Finalizar treino" onClose={onClose}>
+      <div className="stats">
+        <div className="stat"><div className="v">{feitas}</div><div className="l">séries feitas</div></div>
+        <div className="stat"><div className="v">{Math.max(1, Math.round((Date.now() - active.inicio) / 60000))}′</div><div className="l">duração</div></div>
+        <div className="stat"><div className="v" style={{ fontSize: 15, paddingTop: 6 }}>{active.academia?.replace('Selfit ', '') ?? '—'}</div><div className="l">academia</div></div>
+      </div>
+      {naoFeitas > 0 && <div className="banner warn">{naoFeitas} série(s) não marcada(s) serão descartadas.</div>}
+      <label className="field" htmlFor="fim-peso">Peso corporal hoje (opcional)
+        <input id="fim-peso" className="input" inputMode="decimal" placeholder="kg" value={peso} onChange={(e) => setPeso(e.target.value)} />
+      </label>
+      <label className="field" htmlFor="fim-obs">Observações (vai para “Obs” no Notion)
+        <textarea id="fim-obs" className="input" rows={2} value={active.obs} placeholder="Opcional"
+          onChange={(e) => updateActive((w) => ({ ...w, obs: e.target.value }))} />
+      </label>
+      <button className="btn primary lg" onClick={() => {
+        const p = parseNum(peso);
+        finishWorkout({ peso: p > 0 ? p : null });
+        onDone();
+      }}>Salvar no Notion</button>
+    </Sheet>
+  );
+}
+
+function ExerciseCard({ ex, prev, equipamento, onChange, onMenu }: {
   ex: ExDraft;
   prev: SerieHist[];
+  equipamento: string | null;
   onChange: (fn: (e: ExDraft) => ExDraft) => void;
   onMenu: () => void;
 }) {
@@ -184,13 +207,22 @@ function ExerciseCard({ ex, prev, onChange, onMenu }: {
   const alvoReps = ex.alvo?.split('×')[1]?.split('-')[0];
   const descansoTxt = ex.descanso < 60 ? `${ex.descanso}s` : `${Math.floor(ex.descanso / 60)}:${String(ex.descanso % 60).padStart(2, '0')}`;
 
-  // placeholders: o que você digitou na série anterior > última sessão > alvo da ficha
+  // progressão dupla: bateu o topo da faixa em todas as séries da última vez -> sobe a carga
+  const topo = Number(ex.alvo?.split('×')[1]?.split('-').pop());
+  const prevWork = prev.filter((p) => isWork(p.tipo));
+  const passo = equipamento === 'Halter' ? 2 : 2.5;
+  const cargaMax = prevWork.reduce((m, p) => Math.max(m, p.carga), 0);
+  const subir = topo > 0 && prevWork.length > 0 && cargaMax > 0 && prevWork.every((p) => p.reps >= topo);
+  const sugerida = subir ? String(cargaMax + passo) : null;
+
+  // placeholders: o que você digitou na série anterior > sugestão de progressão > última sessão > alvo da ficha
   const hints = ex.sets.map((s, i) => {
     const p = prev[i] ?? prev[prev.length - 1];
     const acima = ex.sets.slice(0, i).reverse().find((x) => x.carga || x.reps);
+    const base = s.tipo === 'Aquecimento' ? null : sugerida;
     return {
-      carga: acima?.carga || (p ? String(p.carga) : ''),
-      reps: acima?.reps || (p ? String(p.reps) : alvoReps ?? ''),
+      carga: acima?.carga || base || (p ? String(p.carga) : ''),
+      reps: acima?.reps || (base ? (alvoReps ?? '') : p ? String(p.reps) : alvoReps ?? ''),
     };
   });
 
@@ -211,6 +243,11 @@ function ExerciseCard({ ex, prev, onChange, onMenu }: {
           <div className="ex-meta">
             {[ex.alvo && `Meta ${ex.alvo}`, `descanso ${descansoTxt}`, ex.obs].filter(Boolean).join(' · ')}
           </div>
+          {sugerida && (
+            <span className="chip up" style={{ marginTop: 6 }}>
+              ↑ Você bateu {topo} reps em tudo — tente {fmtKg(Number(sugerida))} kg
+            </span>
+          )}
         </div>
         <button className="icon-btn" aria-label="Opções do exercício" onClick={onMenu}><IMore /></button>
       </div>

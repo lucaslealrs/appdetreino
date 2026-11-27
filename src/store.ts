@@ -1,6 +1,6 @@
 import { get, set } from 'idb-keyval';
 import { useSyncExternalStore } from 'react';
-import type { ActiveWorkout, Catalog, Exercicio, SerieHist, TreinoPayload } from './types';
+import type { ActiveWorkout, Catalog, Exercicio, Ficha, FichaDraft, SerieHist, TreinoPayload } from './types';
 import { isPR, isWork, localDate, parseNum, uid } from './lib';
 import { stopRest } from './timer';
 import { ApiError, httpBackend, mcpBackend, type Backend } from './backend';
@@ -19,6 +19,8 @@ export interface State {
   lastSync: number | null;
   /** Resumo do último treino finalizado (tela de parabéns). */
   summary: TreinoPayload | null;
+  /** Dias com treino no ano atual (Registro de Exercícios), para a meta anual. */
+  dias: string[];
 }
 
 let state: State = {
@@ -32,6 +34,7 @@ let state: State = {
   error: null,
   lastSync: null,
   summary: null,
+  dias: [],
 };
 const listeners = new Set<() => void>();
 
@@ -45,6 +48,7 @@ function setState(patch: Partial<State>) {
   if ('pending' in patch) safeSet('pending', state.pending);
   if ('active' in patch) safeSet('active', state.active);
   if ('lastSync' in patch) safeSet('lastSync', state.lastSync);
+  if ('dias' in patch) safeSet('dias', state.dias);
 }
 
 function safeSet(key: string, value: unknown) {
@@ -60,7 +64,7 @@ export function useStore<T>(sel: (s: State) => T): T {
 }
 
 export async function init() {
-  const keys = ['catalog', 'series', 'seriesSince', 'pending', 'active', 'lastSync'] as const;
+  const keys = ['catalog', 'series', 'seriesSince', 'pending', 'active', 'lastSync', 'dias'] as const;
   const vals = await Promise.all(keys.map((k) => get(k).catch(() => undefined)));
   const loaded: Partial<State> = {};
   keys.forEach((k, i) => {
@@ -135,6 +139,14 @@ export function sync(opts: { catalog?: boolean; full?: boolean } = {}) {
       // 2) catálogo
       if (opts.catalog || !state.catalog) {
         setState({ catalog: await backend.catalog() });
+        try {
+          const ano = new Date().getFullYear();
+          const remotos = await backend.diasTreino(ano);
+          const locais = state.pending.map((p) => p.data).filter((d) => d.startsWith(String(ano)));
+          setState({ dias: [...new Set([...remotos, ...locais])].sort() });
+        } catch (e) {
+          console.warn('dias', e);
+        }
       }
       // 3) histórico incremental (com 2 min de folga para relógios diferentes)
       const since = opts.full || !state.seriesSince
@@ -235,7 +247,7 @@ export function cancelWorkout() {
 }
 
 /** Fecha o treino: calcula PRs, guarda localmente e envia ao Notion. */
-export function finishWorkout() {
+export function finishWorkout(extra: { peso?: number | null } = {}) {
   const w = state.active;
   if (!w) return;
   const data = localDate(new Date(w.inicio));
@@ -280,6 +292,7 @@ export function finishWorkout() {
     duracaoMin: Math.max(1, Math.round((Date.now() - w.inicio) / 60000)),
     obs: w.obs.trim() || undefined,
     academia: w.academia ?? null,
+    peso: extra.peso ?? null,
     sets: series.filter((s) => isWork(s.tipo)).length,
     prs,
     series,
@@ -305,8 +318,23 @@ export function finishWorkout() {
     pending: series.length ? [...state.pending, payload] : state.pending,
     series: [...state.series, ...locais],
     summary: payload,
+    dias: series.length && !state.dias.includes(data) ? [...state.dias, data].sort() : state.dias,
   });
   if (series.length) void sync();
 }
 
 export const dismissSummary = () => setState({ summary: null });
+
+// ---------------- fichas ----------------
+
+export async function saveFicha(f: FichaDraft) {
+  const anterior: Ficha | null = state.catalog?.fichas.find((x) => x.id === f.id) ?? null;
+  await backend.saveFicha(f, anterior);
+  await sync({ catalog: true });
+}
+
+export async function arquivarFicha(id: string) {
+  await backend.arquivarFicha(id);
+  const cat = state.catalog;
+  if (cat) setState({ catalog: { ...cat, fichas: cat.fichas.filter((f) => f.id !== id) } });
+}

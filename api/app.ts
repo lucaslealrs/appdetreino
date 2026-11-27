@@ -37,6 +37,7 @@ export interface TreinoPayload {
   duracaoMin: number;
   obs?: string;
   academia?: string | null;
+  peso?: number | null;
   sets: number;
   prs: number;
   series: SeriePayload[];
@@ -231,6 +232,7 @@ export async function saveTreino(n: Notion, t: TreinoPayload) {
     'Duração Musculação (Minutos)': { number: Math.round(t.duracaoMin) },
   };
   if (t.obs) props.Obs = { rich_text: rt(t.obs) };
+  if (t.peso) props.Peso = { number: t.peso };
   if (t.academia) props.Academia = { select: { name: t.academia } };
 
   if (row) {
@@ -273,6 +275,23 @@ export async function saveTreino(n: Notion, t: TreinoPayload) {
   return { treinoId, criadas: novas.length, ignoradas: t.series.length - novas.length };
 }
 
+export async function getDias(n: Notion, ano: number) {
+  const rows = await n.queryAll(DS.registro, {
+    filter: { and: [
+      { property: 'Data', date: { on_or_after: `${ano}-01-01` } },
+      { property: 'Data', date: { on_or_before: `${ano}-12-31` } },
+    ] },
+  });
+  const dias = new Set<string>();
+  for (const r of rows) {
+    if (select(r, 'Divisão de Treino') || num(r, 'Duração Musculação (Minutos)')) {
+      const d = date(r, 'Data');
+      if (d) dias.add(d.slice(0, 10));
+    }
+  }
+  return { dias: [...dias].sort() };
+}
+
 // ---------- roteamento ----------
 
 export async function handle(req: Request, env = process.env, fetchImpl: typeof fetch = fetch) {
@@ -290,6 +309,7 @@ export async function handle(req: Request, env = process.env, fetchImpl: typeof 
     let result: Json;
     if (req.method === 'GET' && op === 'catalog') result = await getCatalog(n);
     else if (req.method === 'GET' && op === 'series') result = await getSeries(n, url.searchParams.get('since'));
+    else if (req.method === 'GET' && op === 'dias') result = await getDias(n, Number(url.searchParams.get('ano')));
     else if (req.method === 'POST' && op === 'exercicio') result = await createExercicio(n, await req.json());
     else if (req.method === 'POST' && op === 'treino') result = await saveTreino(n, await req.json());
     else throw new HttpError(404, 'Rota desconhecida');

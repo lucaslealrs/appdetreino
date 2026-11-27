@@ -8,6 +8,7 @@ const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 export function ExercisePicker({ onPick, onClose }: { onPick: (e: Exercicio) => void; onClose: () => void }) {
   const exercicios = useStore((s) => s.catalog?.exercicios ?? []);
   const [q, setQ] = useState('');
+  const [filtro, setFiltro] = useState<string | null>(null);
   const [novo, setNovo] = useState(false);
   const [grupo, setGrupo] = useState<string | null>(null);
   const [equip, setEquip] = useState<string | null>(null);
@@ -16,8 +17,8 @@ export function ExercisePicker({ onPick, onClose }: { onPick: (e: Exercicio) => 
 
   const filtrados = useMemo(() => {
     const n = norm(q.trim());
-    return exercicios.filter((e) => !n || norm(e.nome).includes(n) || norm(e.grupo ?? '').includes(n));
-  }, [q, exercicios]);
+    return exercicios.filter((e) => (!filtro || e.grupo === filtro) && (!n || norm(e.nome).includes(n) || norm(e.grupo ?? '').includes(n)));
+  }, [q, exercicios, filtro]);
 
   async function criar() {
     setBusy(true);
@@ -37,6 +38,11 @@ export function ExercisePicker({ onPick, onClose }: { onPick: (e: Exercicio) => 
         onChange={(e) => setQ(e.target.value)} autoFocus />
       {!novo ? (
         <>
+          <div className="seg">
+            {GRUPOS.filter((g) => exercicios.some((e) => e.grupo === g)).map((g) => (
+              <button key={g} className={filtro === g ? 'on' : ''} onClick={() => setFiltro(filtro === g ? null : g)}>{g}</button>
+            ))}
+          </div>
           <div>
             {filtrados.map((e) => (
               <button key={e.id} className="pick" onClick={() => onPick(e)}>

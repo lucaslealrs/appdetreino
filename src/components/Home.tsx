@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { dismissSummary, startWorkout, sync, useStore } from '../store';
 import { cap, fmtDate, fmtDuration, localDate } from '../lib';
-import { DIVISOES, type TreinoPayload } from '../types';
-import { IPlay, IPlus, ISync, ITrophy } from './icons';
+import { DIVISOES, type Ficha, type TreinoPayload } from '../types';
+import { FichaEditor } from './FichaEditor';
+import { IEdit, IPlay, IPlus, ISync, ITrophy } from './icons';
 import { Sheet } from './Sheet';
 import { ask } from './Confirm';
 
@@ -14,7 +15,9 @@ export function Home({ go }: { go: (tab: string) => void }) {
   const syncing = useStore((s) => s.syncing);
   const error = useStore((s) => s.error);
   const summary = useStore((s) => s.summary);
+  const dias = useStore((s) => s.dias);
   const [livre, setLivre] = useState(false);
+  const [editando, setEditando] = useState<Ficha | 'nova' | null>(null);
 
   const stats = useMemo(() => {
     const hoje = new Date();
@@ -24,11 +27,11 @@ export function Home({ go }: { go: (tab: string) => void }) {
     const inicioMes = localDate(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
     const semana = series.filter((s) => s.data >= inicioSemana);
     return {
-      treinos: new Set(semana.map((s) => s.data)).size,
+      treinos: new Set([...semana.map((s) => s.data), ...dias.filter((d) => d >= inicioSemana)]).size,
       series: semana.filter((s) => s.tipo !== 'Aquecimento').length,
       prs: series.filter((s) => s.data >= inicioMes && s.pr).length,
     };
-  }, [series]);
+  }, [series, dias]);
 
   const ultimoPorFicha = useMemo(() => {
     const m = new Map<string, string>();
@@ -47,6 +50,10 @@ export function Home({ go }: { go: (tab: string) => void }) {
     if (active && !(await ask('Já existe um treino em andamento. Descartar e começar outro?', { ok: 'Descartar e começar', danger: true }))) return;
     startWorkout(fichaId, divisao);
     go('treino');
+  }
+
+  if (editando) {
+    return <FichaEditor ficha={editando === 'nova' ? null : editando} onClose={() => setEditando(null)} />;
   }
 
   const hojeTxt = cap(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
@@ -84,6 +91,8 @@ export function Home({ go }: { go: (tab: string) => void }) {
         </button>
       )}
 
+      <MetaCard dias={dias} />
+
       <div className="stats">
         <div className="stat"><div className="v">{stats.treinos}</div><div className="l">treinos na semana</div></div>
         <div className="stat"><div className="v">{stats.series}</div><div className="l">séries na semana</div></div>
@@ -92,13 +101,13 @@ export function Home({ go }: { go: (tab: string) => void }) {
 
       <div className="row" style={{ marginTop: 4 }}>
         <h2 style={{ flex: 1 }}>Fichas</h2>
+        <button className="btn ghost" onClick={() => setEditando('nova')}><IPlus /> Nova</button>
       </div>
 
       {!catalog && syncing && <div className="empty">Carregando do Notion…</div>}
       {catalog && catalog.fichas.length === 0 && (
         <div className="card muted small">
-          Nenhuma ficha ainda. Crie no Notion em <b>Musculação 2026 → Fichas</b> e adicione os exercícios em
-          <b> Itens da Ficha</b> — ou comece um treino livre abaixo.
+          Nenhuma ficha ainda. Toque em <b>+ Nova</b> para montar seu Push, Pull, Legs… ou comece um treino livre.
         </div>
       )}
 
@@ -117,6 +126,7 @@ export function Home({ go }: { go: (tab: string) => void }) {
                 {ultimoPorFicha.get(f.id) ? `Último: ${fmtDate(ultimoPorFicha.get(f.id)!, { weekday: 'short', day: '2-digit', month: 'short' })}` : 'Ainda não realizada'}
               </div>
             </div>
+            <button className="icon-btn" aria-label={`Editar ${f.nome}`} onClick={() => setEditando(f)}><IEdit /></button>
             <button className="btn primary" aria-label={`Iniciar ${f.nome}`} onClick={() => iniciar(f.id)}>
               <IPlay />
             </button>
@@ -168,6 +178,49 @@ function SummaryCard({ summary: s }: { summary: TreinoPayload }) {
         </div>
       )}
       <button className="btn" onClick={dismissSummary}>Fechar</button>
+    </div>
+  );
+}
+
+const META = 260;
+
+function MetaCard({ dias }: { dias: string[] }) {
+  const hoje = new Date();
+  const ano = hoje.getFullYear();
+  const feitos = dias.filter((d) => d.startsWith(String(ano))).length;
+  const inicio = new Date(ano, 0, 1).getTime();
+  const totalDias = (new Date(ano + 1, 0, 1).getTime() - inicio) / 86400000;
+  const passados = Math.floor((hoje.getTime() - inicio) / 86400000) + 1;
+  const esperado = Math.round((META * passados) / totalDias);
+  const diff = feitos - esperado;
+  const restantes = Math.max(0, totalDias - passados);
+  const faltam = Math.max(0, META - feitos);
+  const porSemana = restantes > 0 ? (faltam / (restantes / 7)) : 0;
+  const pct = Math.min(100, (feitos / META) * 100);
+  return (
+    <div className="card meta">
+      <div className="row" style={{ alignItems: 'baseline' }}>
+        <div style={{ flex: 1 }}>
+          <div className="small muted">Meta {ano}: {META} dias de academia</div>
+          <div className="meta-n tnum">{feitos}<span className="muted"> / {META}</span></div>
+        </div>
+        <span className={`chip ${diff >= 0 ? 'ok' : 'warn'}`}>
+          {diff >= 0 ? `${diff} à frente do ritmo` : `${-diff} atrás do ritmo`}
+        </span>
+      </div>
+      <div className="meta-bar" role="progressbar" aria-valuenow={feitos} aria-valuemax={META} aria-label="Progresso da meta">
+        <div style={{ width: `${pct}%` }} />
+        <i style={{ left: `${Math.min(100, (esperado / META) * 100)}%` }} title="Onde você deveria estar hoje" />
+      </div>
+      <div className="small muted">
+        {faltam === 0
+          ? 'Meta batida! 🎉'
+          : faltam > restantes
+            ? `Faltam ${faltam} dias e restam ${restantes} no ano: a meta não fecha mais, mas dá para chegar a ${feitos + restantes}.`
+            : restantes > 0
+            ? `Faltam ${faltam} dias em ${restantes} restantes — média de ${porSemana.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} treinos por semana.`
+            : `Faltaram ${faltam} dias.`}
+      </div>
     </div>
   );
 }

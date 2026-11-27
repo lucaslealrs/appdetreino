@@ -6,8 +6,9 @@ export const GRUPOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Quad
 export const EQUIPAMENTOS = ['Barra', 'Halter', 'Máquina', 'Polia', 'Smith', 'Peso corporal', 'Outro'];
 
 export interface Exercicio { id: string; nome: string; grupo: string | null; equipamento: string | null }
-export interface FichaItem { exercicioId: string; ordem: number; series: number; reps: string | null; descanso: number; obs: string | null }
+export interface FichaItem { id?: string; exercicioId: string; ordem: number; series: number; reps: string | null; descanso: number; obs: string | null }
 export interface Ficha { id: string; nome: string; divisao: string; ordem: number; obs: string | null; itens: FichaItem[] }
+export interface FichaDraft { id?: string; nome: string; divisao: string; ordem: number; itens: FichaItem[] }
 export interface Catalog { exercicios: Exercicio[]; fichas: Ficha[] }
 
 export interface SerieHist {
@@ -29,4 +30,4 @@ export interface ExDraft { uid: string; exercicioId: string; nome: string; desca
 export interface ActiveWorkout { uid: string; fichaId: string | null; nome: string; divisao: string; inicio: number; exercicios: ExDraft[]; obs: string; academia?: string | null }
 
 export interface SeriePayload { uid: string; exercicioId: string; exercicioNome: string; n: number; carga: number; reps: number; rpe: number | null; tipo: string; pr: boolean }
-export interface TreinoPayload { uid: string; data: string; divisao: string; duracaoMin: number; obs?: string; academia?: string | null; sets: number; prs: number; series: SeriePayload[]; nome: string }
+export interface TreinoPayload { uid: string; data: string; divisao: string; duracaoMin: number; obs?: string; academia?: string | null; peso?: number | null; sets: number; prs: number; series: SeriePayload[]; nome: string }

@@ -252,3 +252,38 @@ table.hist td { padding: 8px 4px; border-top: 1px solid var(--border); vertical-
 .empty { text-align: center; color: var(--text-2); padding: 28px 12px; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- meta anual ---------- */
+.meta { display: flex; flex-direction: column; gap: 10px; }
+.meta-n { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; }
+.meta-n .muted { font-size: 18px; font-weight: 600; }
+.meta-bar { position: relative; height: 10px; border-radius: 999px; background: var(--surface-2); }
+.meta-bar > div { height: 100%; border-radius: 999px; background: var(--accent); }
+.meta-bar > i { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--text); border-radius: 1px; transform: translateX(-1px); }
+.chip.ok { background: var(--done-soft); color: var(--done); }
+
+/* ---------- editor de ficha ---------- */
+.ficha-item { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.ficha-item .ordem { width: 26px; height: 26px; border-radius: 8px; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text-2); flex: none; }
+.ficha-item .icon-btn { width: 34px; height: 34px; font-size: 16px; }
+.ficha-item .icon-btn:disabled { opacity: 0.3; }
+.item-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.item-grid .input, .item-grid .select { min-height: 40px; padding: 8px 10px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 10px; height: 40px; background: var(--surface); }
+.stepper button { border: 0; background: none; width: 34px; height: 100%; font-size: 18px; font-weight: 600; color: var(--accent); }
+.stepper span { font-weight: 700; color: var(--text); }
+
+/* ---------- progressão / resumo ---------- */
+.chip.up { background: var(--done-soft); color: var(--done); }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 88px 1fr 28px; align-items: center; gap: 8px; font-size: 13px; }
+.bar-row .track { height: 12px; background: var(--surface-2); border-radius: 0 4px 4px 0; overflow: hidden; }
+.bar-row .fill { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.bar-row .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; overflow-x: auto; padding-bottom: 2px; }
+.heat span { width: 14px; height: 14px; border-radius: 3px; background: var(--surface-2); }
+.heat span.on { background: var(--series-1); }
+.heat span.today { outline: 2px solid var(--text); outline-offset: -2px; }
+.heat span.future { background: transparent; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--text-2); align-items: center; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }

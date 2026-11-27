@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts';
 import { useStore } from '../store';
-import { cap, e1rm, fmtDate, fmtKg, isWork } from '../lib';
+import { cap, e1rm, fmtDate, fmtKg, isWork, localDate } from '../lib';
+import { GRUPOS } from '../types';
 import type { SerieHist } from '../types';
 import { IBack, ISearch, ITrophy } from './icons';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export function History() {
-  const [view, setView] = useState<'treinos' | 'exercicios'>('treinos');
+  const [view, setView] = useState<'resumo' | 'treinos' | 'exercicios'>('resumo');
   const [exId, setExId] = useState<string | null>(null);
 
   if (exId) return <ExerciseDetail id={exId} onBack={() => setExId(null)} />;
@@ -17,10 +18,13 @@ export function History() {
     <div className="page">
       <h1>Histórico</h1>
       <div className="seg">
+        <button className={view === 'resumo' ? 'on' : ''} onClick={() => setView('resumo')}>Resumo</button>
         <button className={view === 'treinos' ? 'on' : ''} onClick={() => setView('treinos')}>Treinos</button>
         <button className={view === 'exercicios' ? 'on' : ''} onClick={() => setView('exercicios')}>Exercícios</button>
       </div>
-      {view === 'treinos' ? <Sessions onEx={setExId} /> : <ExerciseList onEx={setExId} />}
+      {view === 'resumo' && <Resumo onEx={setExId} />}
+      {view === 'treinos' && <Sessions onEx={setExId} />}
+      {view === 'exercicios' && <ExerciseList onEx={setExId} />}
     </div>
   );
 }
@@ -289,4 +293,123 @@ function yTicks([lo, hi]: [number, number]) {
   const out: number[] = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
   return out;
+}
+
+function Resumo({ onEx }: { onEx: (id: string) => void }) {
+  const series = useStore((s) => s.series);
+  const dias = useStore((s) => s.dias);
+  const names = useNames();
+  const [janela, setJanela] = useState(7);
+
+  const { porGrupo, maxGrupo, totalSeries } = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - (janela - 1));
+    const desde = localDate(d);
+    const m = new Map<string, number>(GRUPOS.map((g) => [g, 0]));
+    let total = 0;
+    for (const s of series) {
+      if (s.data < desde || !isWork(s.tipo)) continue;
+      const g = names.get(s.exercicioId)?.grupo ?? 'Outro';
+      m.set(g, (m.get(g) ?? 0) + 1);
+      total++;
+    }
+    const porGrupo = [...m.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    return { porGrupo, maxGrupo: Math.max(1, ...porGrupo.map(([, n]) => n)), totalSeries: total };
+  }, [series, names, janela]);
+
+  // 16 semanas, colunas = semanas (seg→dom), dias treinados vêm do Registro + séries do app
+  const heat = useMemo(() => {
+    const feitos = new Set([...dias, ...series.map((s) => s.data)]);
+    const hoje = new Date();
+    const hojeStr = localDate(hoje);
+    const seg = new Date(hoje);
+    seg.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7) - 15 * 7);
+    const cells: { d: string; on: boolean; today: boolean; future: boolean }[] = [];
+    for (let i = 0; i < 16 * 7; i++) {
+      const x = new Date(seg);
+      x.setDate(seg.getDate() + i);
+      const d = localDate(x);
+      cells.push({ d, on: feitos.has(d), today: d === hojeStr, future: d > hojeStr });
+    }
+    const semanas = Array.from({ length: 16 }, (_, w) => cells.slice(w * 7, w * 7 + 7).filter((c) => c.on).length);
+    const passadas = semanas.slice(0, -1);
+    const media = passadas.reduce((a, b) => a + b, 0) / passadas.length;
+    let seq = 0;
+    for (let w = semanas.length - 2; w >= 0 && semanas[w] >= 4; w--) seq++;
+    return { cells, media, seq, estaSemana: semanas[semanas.length - 1] };
+  }, [dias, series]);
+
+  const prsRecentes = useMemo(
+    () => series.filter((s) => s.pr).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 8),
+    [series],
+  );
+
+  return (
+    <div className="list">
+      <div className="card list">
+        <div className="row"><h3 style={{ flex: 1 }}>Frequência</h3><span className="small muted">16 semanas</span></div>
+        <div className="heat" aria-label="Dias treinados nas últimas 16 semanas">
+          {heat.cells.map((c) => (
+            <span key={c.d} className={[c.on && 'on', c.today && 'today', c.future && 'future'].filter(Boolean).join(' ')}
+              title={`${fmtDate(c.d, { weekday: 'short', day: '2-digit', month: 'short' })}${c.on ? ' · treinou' : ''}`} />
+          ))}
+        </div>
+        <div className="legend">
+          <span><i style={{ background: 'var(--series-1)' }} />treinou</span>
+          <span><i style={{ background: 'var(--surface-2)' }} />descanso</span>
+        </div>
+        <div className="stats">
+          <div className="stat"><div className="v">{heat.estaSemana}</div><div className="l">treinos nesta semana</div></div>
+          <div className="stat"><div className="v">{heat.media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</div><div className="l">média por semana</div></div>
+          <div className="stat"><div className="v">{heat.seq}</div><div className="l">semanas seguidas com 4+</div></div>
+        </div>
+      </div>
+
+      <div className="card list">
+        <div className="row">
+          <h3 style={{ flex: 1 }}>Séries por grupo muscular</h3>
+          <div className="seg">
+            {[7, 30].map((n) => <button key={n} className={janela === n ? 'on' : ''} onClick={() => setJanela(n)}>{n} dias</button>)}
+          </div>
+        </div>
+        {porGrupo.length ? (
+          <>
+            <div className="bars">
+              {porGrupo.map(([g, n]) => (
+                <div key={g} className="bar-row" title={`${g}: ${n} séries`}>
+                  <span>{g}</span>
+                  <div className="track"><div className="fill" style={{ width: `${(n / maxGrupo) * 100}%` }} /></div>
+                  <span className="n">{n}</span>
+                </div>
+              ))}
+            </div>
+            <div className="small muted">
+              {totalSeries} séries válidas (sem aquecimento). Referência comum para hipertrofia: 10–20 séries por grupo por semana.
+            </div>
+          </>
+        ) : (
+          <div className="small muted">Nenhuma série registrada pelo app nesse período.</div>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>PRs recentes</h3>
+        {prsRecentes.length ? (
+          <table className="hist">
+            <tbody>
+              {prsRecentes.map((s) => (
+                <tr key={s.id} onClick={() => onEx(s.exercicioId)} style={{ cursor: 'pointer' }}>
+                  <td className="muted" style={{ whiteSpace: 'nowrap' }}>{fmtDate(s.data)}</td>
+                  <td>{names.get(s.exercicioId)?.nome ?? 'Exercício'}</td>
+                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}><b>{fmtKg(s.carga)} kg × {s.reps}</b></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="small muted" style={{ marginTop: 6 }}>Seus recordes vão aparecer aqui.</div>
+        )}
+      </div>
+    </div>
+  );
 }

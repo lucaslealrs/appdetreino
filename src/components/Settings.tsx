@@ -33,13 +33,12 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
       </div>
 
       <div className="card list">
-        <h2>Como editar fichas</h2>
+        <h2>Onde ficam os dados</h2>
         <div className="small muted">
-          As fichas ficam no Notion em <b>Saúde → Musculação 2026</b>:
-          <br />• <b>Fichas</b>: nome, divisão (Push/Pull/…) e ordem.
-          <br />• <b>Itens da Ficha</b>: cada exercício da ficha com ordem, séries, faixa de reps e descanso.
-          <br />• <b>Exercícios</b>: o catálogo. Marque “Arquivado” para esconder.
-          <br />Depois toque em “Sincronizar agora”.
+          Tudo fica no Notion em <b>Saúde → Musculação 2026</b>: Fichas, Itens da Ficha, Exercícios, Séries
+          e a linha do dia em <b>Registro de Exercícios</b> (divisão, sets, PRs, duração, academia e peso).
+          Fichas podem ser criadas e editadas pelo app (lápis ao lado de cada ficha). Para esconder um exercício
+          do catálogo, marque “Arquivado” no Notion.
         </div>
       </div>
 
@@ -50,6 +49,7 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
           Aquecimentos não contam como séries nem PRs.
           <br />• Campos em cinza mostram a sugestão (série anterior ou último treino); tocar no ✓ usa esses valores.
           <br />• PR = você nunca tinha feito essa carga com essas repetições (ou mais) antes.
+          <br />• Quando você bate o topo da faixa de reps em todas as séries, o app sugere subir a carga (+2,5 kg; +2 kg em halteres).
           <br />• Funciona sem internet: o treino fica salvo no aparelho e é enviado quando a conexão voltar.
         </div>
       </div>

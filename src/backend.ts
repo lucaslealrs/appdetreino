@@ -1,7 +1,7 @@
 // Duas formas de falar com o Notion, com a mesma interface:
 //  - HTTP: função /api/app na Vercel (precisa de NOTION_TOKEN e APP_PASSWORD)
 //  - MCP:  dentro do Claude, pela conexão do Notion do próprio usuário (sem chave)
-import type { Catalog, Exercicio, FichaItem, SerieHist, TreinoPayload } from './types';
+import type { Catalog, Exercicio, Ficha, FichaDraft, FichaItem, SerieHist, TreinoPayload } from './types';
 
 export interface Backend {
   kind: 'http' | 'mcp';
@@ -9,6 +9,10 @@ export interface Backend {
   series(since: string | null): Promise<{ series: SerieHist[]; now: string }>;
   createExercicio(e: Omit<Exercicio, 'id'>): Promise<Exercicio>;
   saveTreino(t: TreinoPayload): Promise<unknown>;
+  /** Datas (YYYY-MM-DD) com treino registrado no ano, vindas do Registro de Exercícios. */
+  diasTreino(ano: number): Promise<string[]>;
+  saveFicha(f: FichaDraft, anterior: Ficha | null): Promise<void>;
+  arquivarFicha(id: string): Promise<void>;
 }
 
 export class ApiError extends Error {
@@ -36,6 +40,13 @@ export function httpBackend(getKey: () => string): Backend {
     series: (since) => api('series', { query: since ? `&since=${encodeURIComponent(since)}` : '' }),
     createExercicio: (e) => api('exercicio', { method: 'POST', body: e }),
     saveTreino: (t) => api('treino', { method: 'POST', body: t }),
+    diasTreino: (ano) => api<{ dias: string[] }>('dias', { query: `&ano=${ano}` }).then((r) => r.dias),
+    async saveFicha() {
+      throw new ApiError(400, 'Edição de fichas está disponível na versão do app dentro do Claude.');
+    },
+    async arquivarFicha() {
+      throw new ApiError(400, 'Edição de fichas está disponível na versão do app dentro do Claude.');
+    },
   };
 }
 
@@ -165,6 +176,7 @@ export function mcpBackend(mcp: any): Backend {
         for (const f of rel(it['Ficha'])) {
           const list = porFicha.get(f) ?? [];
           list.push({
+            id: nid(it.url),
             exercicioId: exId,
             ordem: num(it['Ordem']) ?? 999,
             series: num(it['Séries']) ?? 3,
@@ -217,7 +229,7 @@ export function mcpBackend(mcp: any): Backend {
     },
 
     async createExercicio(e) {
-      await call('notion-create-pages', {
+      const criado = await call('notion-create-pages', {
         parent: { type: 'data_source_id', data_source_id: DS.exercicios.replace('collection://', '') },
         allow_async: false,
         pages: [{
@@ -228,6 +240,8 @@ export function mcpBackend(mcp: any): Backend {
           },
         }],
       });
+      const idCriado = criado?.pages?.[0]?.id;
+      if (idCriado) return { id: nid(idCriado), nome: e.nome, grupo: e.grupo, equipamento: e.equipamento };
       // relê para descobrir o id da página criada
       const { results } = await rows(DS.exercicios, [{
         type: 'property', property: 'Nome', propertyType: 'title', operator: 'string_is', value: { type: 'exact', value: e.nome },
@@ -248,6 +262,7 @@ export function mcpBackend(mcp: any): Backend {
         'Duração Musculação (Minutos)': Math.round(t.duracaoMin),
         ...(t.obs ? { Obs: t.obs } : {}),
         ...(t.academia ? { Academia: t.academia } : {}),
+        ...(t.peso ? { Peso: t.peso } : {}),
       };
       const acharLinha = async () => {
         const doDia = (await rows(DS.registro, [dateF('date_is', t.data)])).results;
@@ -293,6 +308,85 @@ export function mcpBackend(mcp: any): Backend {
         });
       }
       return { criadas: novas.length };
+    },
+
+    async diasTreino(ano) {
+      const dias = new Set<string>();
+      let before: string | null = `${ano}-12-31`;
+      for (let guard = 0; guard < 20; guard++) {
+        const { results, hasMore } = await rows(
+          DS.registro,
+          [dateF('date_is_on_or_after', `${ano}-01-01`), dateF('date_is_on_or_before', before!)],
+          [{ property: 'Data', direction: 'descending' }],
+        );
+        const antes = dias.size;
+        for (const r of results) {
+          // conta só dias de musculação (tem divisão ou duração)
+          if (r['Divisão de Treino'] || num(r['Duração Musculação (Minutos)'])) dias.add(r['date:Data:start']);
+        }
+        if (!hasMore || !results.length) break;
+        const ultimo = results[results.length - 1]['date:Data:start'];
+        if (ultimo === before && dias.size === antes) break;
+        before = ultimo;
+      }
+      return [...dias].sort();
+    },
+
+    async saveFicha(f, anterior) {
+      const fichaProps = { Nome: f.nome, 'Divisão': f.divisao, Ordem: f.ordem, Arquivada: '__NO__' };
+      let fichaId = f.id;
+      if (fichaId) {
+        await call('notion-update-page', { page_id: dashed(fichaId), command: 'update_properties', properties: fichaProps, allow_async: false });
+      } else {
+        const r = await call('notion-create-pages', {
+          parent: { type: 'data_source_id', data_source_id: DS.fichas.replace('collection://', '') },
+          allow_async: false,
+          pages: [{ properties: fichaProps }],
+        });
+        fichaId = r?.pages?.[0]?.id;
+        if (!fichaId) {
+          const { results } = await rows(DS.fichas, [{
+            type: 'property', property: 'Nome', propertyType: 'title', operator: 'string_is', value: { type: 'exact', value: f.nome },
+          }]);
+          fichaId = results[results.length - 1]?.url;
+        }
+        if (!fichaId) throw new ApiError(0, 'Criei a ficha mas não consegui lê-la de volta. Sincronize e tente de novo.');
+      }
+      // reaproveita os itens que já existiam (na ordem); cria os que faltam; desliga os que sobraram
+      const antigos = (anterior?.itens ?? []).filter((i) => i.id);
+      const itemProps = (it: FichaItem, i: number) => ({
+        Item: `${f.nome} · ${i + 1}`,
+        Ficha: [dashed(fichaId!)],
+        'Exercício': [dashed(it.exercicioId)],
+        Ordem: i + 1,
+        'Séries': it.series,
+        Reps: it.reps ?? '',
+        'Descanso (s)': it.descanso,
+        Obs: it.obs ?? '',
+      });
+      const novos: Record<string, unknown>[] = [];
+      for (let i = 0; i < f.itens.length; i++) {
+        const antigo = antigos[i];
+        if (antigo?.id) {
+          await call('notion-update-page', { page_id: dashed(antigo.id), command: 'update_properties', properties: itemProps(f.itens[i], i), allow_async: false });
+        } else {
+          novos.push({ properties: itemProps(f.itens[i], i) });
+        }
+      }
+      if (novos.length) {
+        await call('notion-create-pages', {
+          parent: { type: 'data_source_id', data_source_id: DS.itens.replace('collection://', '') },
+          allow_async: false,
+          pages: novos,
+        });
+      }
+      for (const sobra of antigos.slice(f.itens.length)) {
+        await call('notion-update-page', { page_id: dashed(sobra.id!), command: 'update_properties', properties: { Ficha: [] }, allow_async: false });
+      }
+    },
+
+    async arquivarFicha(id) {
+      await call('notion-update-page', { page_id: dashed(id), command: 'update_properties', properties: { Arquivada: '__YES__' }, allow_async: false });
     },
   };
 }
