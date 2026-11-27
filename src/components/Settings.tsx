@@ -1,4 +1,4 @@
-import { setKey, sync, useStore } from '../store';
+import { backendKind, setKey, sync, useStore } from '../store';
 import { ISync } from './icons';
 
 export function Settings({ onLogout }: { onLogout: () => void }) {
@@ -54,7 +54,9 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
         </div>
       </div>
 
-      <button className="btn ghost danger" onClick={() => { setKey(''); onLogout(); }}>Sair (esquecer senha)</button>
+      {backendKind() === 'http' && (
+        <button className="btn ghost danger" onClick={() => { setKey(''); onLogout(); }}>Sair (esquecer senha)</button>
+      )}
     </div>
   );
 }

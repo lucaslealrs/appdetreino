@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { getKey, useStore } from './store';
+import { backendKind, getKey, useStore } from './store';
 import { Home } from './components/Home';
 import { Workout } from './components/Workout';
 import { History } from './components/History';
 import { Settings } from './components/Settings';
 import { Login } from './components/Login';
 import { RestBar } from './components/RestBar';
+import { ConfirmHost } from './components/Confirm';
 import { IChart, IDumbbell, IGear, IHome } from './components/icons';
 
 const TABS = [
@@ -27,7 +28,18 @@ export function App() {
   }, [tab]);
 
   if (!ready) return null;
-  if (!logged) return <div className="app"><Login onDone={() => setLogged(true)} /></div>;
+  if (import.meta.env.VITE_TARGET === 'artifact' && backendKind() === 'http') {
+    return (
+      <div className="app"><div className="page" style={{ justifyContent: 'center', minHeight: '100dvh' }}>
+        <h1>Treino</h1>
+        <p className="muted">
+          Este app usa a sua conexão com o Notion no Claude. Libere o acesso ao Notion no aviso de permissões
+          desta página (ou em claude.ai → Configurações → Conectores) e recarregue.
+        </p>
+      </div></div>
+    );
+  }
+  if (!logged && backendKind() === 'http') return <div className="app"><Login onDone={() => setLogged(true)} /></div>;
 
   return (
     <div className="app">
@@ -36,6 +48,7 @@ export function App() {
       {tab === 'historico' && <History />}
       {tab === 'ajustes' && <Settings onLogout={() => setLogged(false)} />}
       <RestBar />
+      <ConfirmHost />
       <nav className="tabbar">
         <div className="tabbar-inner">
           {TABS.map(({ id, label, Icon }) => (

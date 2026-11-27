@@ -6,6 +6,7 @@ import { TIPOS, type ExDraft, type SerieHist, type SetDraft } from '../types';
 import { ExercisePicker } from './ExercisePicker';
 import { ICheck, IMore, IPlus } from './icons';
 import { Sheet } from './Sheet';
+import { ask } from './Confirm';
 
 export function Workout({ go }: { go: (tab: string) => void }) {
   const active = useStore((s) => s.active);
@@ -46,16 +47,19 @@ export function Workout({ go }: { go: (tab: string) => void }) {
   const setEx = (uid: string, fn: (e: ExDraft) => ExDraft) =>
     updateActive((w) => ({ ...w, exercicios: w.exercicios.map((e) => (e.uid === uid ? fn(e) : e)) }));
 
-  function finalizar() {
+  async function finalizar() {
     const naoFeitas = total - feitas;
     if (!feitas) {
-      if (confirm('Nenhuma série marcada como feita. Descartar o treino?')) cancelWorkout();
+      if (await ask('Nenhuma série marcada como feita. Descartar o treino?', { ok: 'Descartar', danger: true })) {
+        cancelWorkout();
+        go('inicio');
+      }
       return;
     }
     const msg = naoFeitas
       ? `Finalizar? ${naoFeitas} série(s) não marcada(s) serão descartadas.`
       : 'Finalizar e salvar no Notion?';
-    if (confirm(msg)) {
+    if (await ask(msg, { ok: 'Finalizar' })) {
       finishWorkout();
       go('inicio');
     }
@@ -94,7 +98,12 @@ export function Workout({ go }: { go: (tab: string) => void }) {
           onChange={(e) => updateActive((w) => ({ ...w, obs: e.target.value }))} />
       </label>
 
-      <button className="btn ghost danger" onClick={() => confirm('Descartar este treino? Nada será salvo.') && (cancelWorkout(), go('inicio'))}>
+      <button className="btn ghost danger" onClick={async () => {
+        if (await ask('Descartar este treino? Nada será salvo.', { ok: 'Descartar', danger: true })) {
+          cancelWorkout();
+          go('inicio');
+        }
+      }}>
         Descartar treino
       </button>
 
@@ -214,12 +223,8 @@ function ExerciseCard({ ex, prev, onChange, onMenu }: {
                 <td>
                   <button
                     className={`set-n t-${s.tipo.split(' ')[0]}`}
-                    title="Toque para mudar o tipo (Normal, Aquecimento, Drop set, Falha). Segure para remover."
+                    title="Toque para mudar o tipo (Normal, Aquecimento, Drop set, Falha)"
                     onClick={() => setSet(s.uid, { tipo: TIPOS[(TIPOS.indexOf(s.tipo) + 1) % TIPOS.length] })}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      if (confirm('Remover esta série?')) onChange((x) => ({ ...x, sets: x.sets.filter((y) => y.uid !== s.uid) }));
-                    }}
                   >
                     {TIPO_LABEL[s.tipo] ?? workN}
                   </button>

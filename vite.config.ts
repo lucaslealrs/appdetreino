@@ -32,11 +32,14 @@ function mockApi(): Plugin {
   };
 }
 
+const ARTIFACT = process.env.VITE_TARGET === 'artifact';
+
 export default defineConfig({
+  ...(ARTIFACT ? { build: { outDir: 'dist-artifact', assetsInlineLimit: 1e9, cssCodeSplit: false } } : {}),
   plugins: [
     react(),
     mockApi(),
-    VitePWA({
+    !ARTIFACT && VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {

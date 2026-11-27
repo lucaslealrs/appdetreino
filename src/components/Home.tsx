@@ -4,6 +4,7 @@ import { cap, fmtDate, fmtDuration, localDate } from '../lib';
 import { DIVISOES, type TreinoPayload } from '../types';
 import { IPlay, IPlus, ISync, ITrophy } from './icons';
 import { Sheet } from './Sheet';
+import { ask } from './Confirm';
 
 export function Home({ go }: { go: (tab: string) => void }) {
   const catalog = useStore((s) => s.catalog);
@@ -42,8 +43,8 @@ export function Home({ go }: { go: (tab: string) => void }) {
 
   const exNome = useMemo(() => new Map(catalog?.exercicios.map((e) => [e.id, e.nome])), [catalog]);
 
-  function iniciar(fichaId: string | null, divisao?: string) {
-    if (active && !confirm('Já existe um treino em andamento. Descartar e começar outro?')) return;
+  async function iniciar(fichaId: string | null, divisao?: string) {
+    if (active && !(await ask('Já existe um treino em andamento. Descartar e começar outro?', { ok: 'Descartar e começar', danger: true }))) return;
     startWorkout(fichaId, divisao);
     go('treino');
   }

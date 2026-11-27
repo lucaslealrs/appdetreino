@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { ActiveWorkout, Catalog, Exercicio, SerieHist, TreinoPayload } from './types';
 import { isPR, isWork, localDate, parseNum, uid } from './lib';
 import { stopRest } from './timer';
+import { ApiError, httpBackend, mcpBackend, type Backend } from './backend';
 
 // ---------------- estado global ----------------
 
@@ -65,9 +66,10 @@ export async function init() {
   keys.forEach((k, i) => {
     if (vals[i] !== undefined) (loaded as any)[k] = vals[i];
   });
+  await pickBackend();
   state = { ...state, ...loaded, ready: true };
   listeners.forEach((l) => l());
-  if (getKey()) void sync({ catalog: true });
+  if (backend.kind === 'mcp' || getKey()) void sync({ catalog: true, full: !state.seriesSince });
   window.addEventListener('online', () => void sync());
 }
 
@@ -88,28 +90,26 @@ export const setKey = (k: string) => {
   }
 };
 
-class ApiError extends Error {
-  constructor(public status: number, msg: string) {
-    super(msg);
-  }
-}
+let backend: Backend = httpBackend(getKey);
+export const backendKind = () => backend.kind;
 
-async function api<T>(op: string, opts: { method?: string; body?: unknown; query?: string } = {}): Promise<T> {
-  const res = await fetch(`/api/app?op=${op}${opts.query ?? ''}`, {
-    method: opts.method ?? 'GET',
-    headers: { 'x-app-key': getKey(), 'Content-Type': 'application/json' },
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, data.error ?? `Erro ${res.status}`);
-  return data as T;
+/** Dentro do Claude, usa a conexão do Notion do próprio usuário (sem chave nem servidor). */
+async function pickBackend() {
+  const use = (window as any).claude?.use;
+  if (typeof use !== 'function') return;
+  try {
+    const mcp = await use('mcp');
+    if (mcp) backend = mcpBackend(mcp);
+  } catch {
+    /* fica no HTTP */
+  }
 }
 
 export async function testKey(key: string) {
   const old = getKey();
   setKey(key);
   try {
-    await api('catalog');
+    await backend.catalog();
     return true;
   } catch (e) {
     setKey(old);
@@ -124,25 +124,23 @@ let syncPromise: Promise<void> | null = null;
 export function sync(opts: { catalog?: boolean; full?: boolean } = {}) {
   if (syncPromise) return syncPromise;
   syncPromise = (async () => {
-    if (!getKey()) return;
+    if (backend.kind === 'http' && !getKey()) return;
     setState({ syncing: true, error: null });
     try {
       // 1) envia treinos pendentes (na ordem)
       for (const t of [...state.pending]) {
-        await api('treino', { method: 'POST', body: t });
+        await backend.saveTreino(t);
         setState({ pending: state.pending.filter((p) => p.uid !== t.uid) });
       }
       // 2) catálogo
       if (opts.catalog || !state.catalog) {
-        setState({ catalog: await api<Catalog>('catalog') });
+        setState({ catalog: await backend.catalog() });
       }
       // 3) histórico incremental (com 2 min de folga para relógios diferentes)
       const since = opts.full || !state.seriesSince
         ? null
         : new Date(Date.parse(state.seriesSince) - 120_000).toISOString();
-      const { series, now } = await api<{ series: SerieHist[]; now: string }>('series', {
-        query: since ? `&since=${encodeURIComponent(since)}` : '',
-      });
+      const { series, now } = await backend.series(since);
       const byId = new Map<string, SerieHist>();
       if (since) for (const s of state.series) byId.set(s.id, s);
       for (const s of series) byId.set(s.id, s);
@@ -156,7 +154,7 @@ export function sync(opts: { catalog?: boolean; full?: boolean } = {}) {
       for (const s of state.series) if (s.id.startsWith('local:') && pendingIds.has(s.appId!)) byId.set(s.id, s);
       setState({ series: [...byId.values()], seriesSince: now, lastSync: Date.now() });
     } catch (e: any) {
-      const offline = !navigator.onLine || e instanceof TypeError;
+      const offline = !navigator.onLine || (e instanceof TypeError && !(e instanceof ApiError));
       setState({
         error: offline ? 'Sem conexão — os dados ficam salvos no aparelho.' : e.message,
       });
@@ -169,7 +167,7 @@ export function sync(opts: { catalog?: boolean; full?: boolean } = {}) {
 }
 
 export async function createExercicio(e: Omit<Exercicio, 'id'>) {
-  const novo = await api<Exercicio>('exercicio', { method: 'POST', body: e });
+  const novo = await backend.createExercicio(e);
   const cat = state.catalog ?? { exercicios: [], fichas: [] };
   setState({
     catalog: {
