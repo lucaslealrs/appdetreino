@@ -1,0 +1,1800 @@
+{
+"marcas": [
+[
+"Albany",
+"Cadillac",
+"Também usa traços de Lincoln e Buick"
+],
+[
+"Annis",
+"Nissan",
+"Alguns modelos são Mazda"
+],
+[
+"Benefactor",
+"Mercedes-Benz",
+""
+],
+[
+"BF (Bürgerfahrzeug)",
+"Volkswagen",
+""
+],
+[
+"Bollokan",
+"Hyundai",
+""
+],
+[
+"Bravado",
+"Dodge",
+""
+],
+[
+"Canis",
+"Jeep",
+""
+],
+[
+"Cheval",
+"Holden",
+""
+],
+[
+"Coil",
+"Tesla",
+"Alguns modelos são Rimac"
+],
+[
+"Declasse",
+"Chevrolet",
+""
+],
+[
+"Dewbauchee",
+"Aston Martin",
+""
+],
+[
+"Dinka",
+"Honda",
+"Alguns modelos são Toyota"
+],
+[
+"Dundreary",
+"Lincoln",
+""
+],
+[
+"Emperor",
+"Lexus",
+""
+],
+[
+"Enus",
+"Rolls-Royce / Bentley",
+""
+],
+[
+"Fathom",
+"Infiniti",
+""
+],
+[
+"Gallivanter",
+"Land Rover (Range Rover)",
+""
+],
+[
+"Grotti",
+"Ferrari",
+"Também usa Fiat"
+],
+[
+"Hijak",
+"Fisker",
+""
+],
+[
+"Imponte",
+"Pontiac",
+""
+],
+[
+"Invetero",
+"Chevrolet Corvette",
+""
+],
+[
+"Karin",
+"Toyota",
+"Alguns modelos são Subaru e Mitsubishi"
+],
+[
+"Lampadati",
+"Maserati",
+"Também usa Lancia"
+],
+[
+"Maibatsu",
+"Mitsubishi",
+""
+],
+[
+"Mammoth",
+"Hummer",
+""
+],
+[
+"Obey",
+"Audi",
+""
+],
+[
+"Ocelot",
+"Jaguar",
+"Também usa Lotus"
+],
+[
+"Överflöd",
+"Koenigsegg",
+""
+],
+[
+"Pegassi",
+"Lamborghini",
+"Também usa Pagani"
+],
+[
+"Pfister",
+"Porsche",
+""
+],
+[
+"Principe",
+"Devel",
+""
+],
+[
+"Progen",
+"McLaren",
+""
+],
+[
+"Rune",
+"Lada",
+""
+],
+[
+"Schyster",
+"AMC / Chrysler",
+""
+],
+[
+"Toundra",
+"Alpine (Renault)",
+""
+],
+[
+"Truffade",
+"Bugatti",
+""
+],
+[
+"Übermacht",
+"BMW",
+""
+],
+[
+"Vapid",
+"Ford",
+""
+],
+[
+"Vulcar",
+"Volvo",
+""
+],
+[
+"Weeny",
+"Mini",
+""
+],
+[
+"Willard",
+"Buick",
+""
+]
+],
+"carros": [
+[
+"Adder",
+"Truffade",
+"Bugatti Veyron",
+"Bugatti",
+"Super"
+],
+[
+"Nero",
+"Truffade",
+"Bugatti Chiron",
+"Bugatti",
+"Super"
+],
+[
+"Nero Custom",
+"Truffade",
+"Bugatti Chiron Sport",
+"Bugatti",
+"Super"
+],
+[
+"Thrax",
+"Truffade",
+"Bugatti Divo",
+"Bugatti",
+"Super"
+],
+[
+"Z-Type",
+"Truffade",
+"Bugatti Type 57SC Atlantic",
+"Bugatti",
+"Esportivo clássico"
+],
+[
+"Zentorno",
+"Pegassi",
+"Lamborghini Sesto Elemento",
+"Lamborghini",
+"Super"
+],
+[
+"Infernus",
+"Pegassi",
+"Lamborghini Murciélago",
+"Lamborghini",
+"Super"
+],
+[
+"Infernus Classic",
+"Pegassi",
+"Lamborghini Diablo",
+"Lamborghini",
+"Esportivo clássico"
+],
+[
+"Osiris",
+"Pegassi",
+"Pagani Huayra",
+"Pagani",
+"Super"
+],
+[
+"Zorrusso",
+"Pegassi",
+"Pagani Huayra Roadster",
+"Pagani",
+"Super"
+],
+[
+"Reaper",
+"Pegassi",
+"Lamborghini Huracán",
+"Lamborghini",
+"Super"
+],
+[
+"Tempesta",
+"Pegassi",
+"Lamborghini Huracán Performante",
+"Lamborghini",
+"Super"
+],
+[
+"Vacca",
+"Pegassi",
+"Lamborghini Gallardo",
+"Lamborghini",
+"Super"
+],
+[
+"Tezeract",
+"Pegassi",
+"Lamborghini Terzo Millennio",
+"Lamborghini",
+"Super"
+],
+[
+"Ignus",
+"Pegassi",
+"Lamborghini Sián FKP 37",
+"Lamborghini",
+"Super"
+],
+[
+"Torero",
+"Pegassi",
+"Lamborghini Countach",
+"Lamborghini",
+"Esportivo clássico"
+],
+[
+"Torero XO",
+"Pegassi",
+"Lamborghini Countach LPI 800-4",
+"Lamborghini",
+"Super"
+],
+[
+"Monroe",
+"Pegassi",
+"Lamborghini Miura",
+"Lamborghini",
+"Esportivo clássico"
+],
+[
+"Toros",
+"Pegassi",
+"Lamborghini Urus",
+"Lamborghini",
+"SUV"
+],
+[
+"Turismo R",
+"Grotti",
+"Ferrari LaFerrari",
+"Ferrari",
+"Super"
+],
+[
+"Turismo Omaggio",
+"Grotti",
+"Ferrari SF90 Stradale",
+"Ferrari",
+"Super"
+],
+[
+"Turismo Classic",
+"Grotti",
+"Ferrari F40",
+"Ferrari",
+"Esportivo clássico"
+],
+[
+"Cheetah",
+"Grotti",
+"Ferrari Enzo",
+"Ferrari",
+"Super"
+],
+[
+"Cheetah Classic",
+"Grotti",
+"Ferrari Testarossa",
+"Ferrari",
+"Esportivo clássico"
+],
+[
+"X80 Proto",
+"Grotti",
+"Ferrari FXX-K (conceito)",
+"Ferrari",
+"Super"
+],
+[
+"Carbonizzare",
+"Grotti",
+"Ferrari F12berlinetta",
+"Ferrari",
+"Esportivo"
+],
+[
+"Bestia GTS",
+"Grotti",
+"Ferrari FF",
+"Ferrari",
+"Esportivo"
+],
+[
+"Itali GTO",
+"Grotti",
+"Ferrari 812 Superfast",
+"Ferrari",
+"Esportivo"
+],
+[
+"Stinger GT",
+"Grotti",
+"Ferrari 250 GTO",
+"Ferrari",
+"Esportivo clássico"
+],
+[
+"Brioso R/A",
+"Grotti",
+"Fiat 500 Abarth",
+"Fiat",
+"Compacto"
+],
+[
+"Brioso 300",
+"Grotti",
+"Fiat 500 (1957)",
+"Fiat",
+"Compacto"
+],
+[
+"Itali GTB",
+"Progen",
+"Ferrari 488 GTB",
+"Ferrari",
+"Super"
+],
+[
+"Itali GTB Custom",
+"Progen",
+"Ferrari 488 Pista",
+"Ferrari",
+"Super"
+],
+[
+"T20",
+"Progen",
+"McLaren P1",
+"McLaren",
+"Super"
+],
+[
+"Tyrus",
+"Progen",
+"McLaren P1 GTR",
+"McLaren",
+"Super"
+],
+[
+"Emerus",
+"Progen",
+"McLaren Senna",
+"McLaren",
+"Super"
+],
+[
+"GP1",
+"Progen",
+"McLaren F1",
+"McLaren",
+"Super"
+],
+[
+"Entity XF",
+"Överflöd",
+"Koenigsegg CCXR",
+"Koenigsegg",
+"Super"
+],
+[
+"Entity XXR",
+"Överflöd",
+"Koenigsegg Regera",
+"Koenigsegg",
+"Super"
+],
+[
+"Entity MT",
+"Överflöd",
+"Koenigsegg Jesko",
+"Koenigsegg",
+"Super"
+],
+[
+"FMJ",
+"Vapid",
+"Ford GT (2017)",
+"Ford",
+"Super"
+],
+[
+"Bullet",
+"Vapid",
+"Ford GT (2005)",
+"Ford",
+"Super"
+],
+[
+"Voltic",
+"Coil",
+"Tesla Roadster (2008)",
+"Tesla",
+"Super"
+],
+[
+"Cyclone",
+"Coil",
+"Rimac Concept One",
+"Rimac",
+"Super"
+],
+[
+"Cyclone II",
+"Coil",
+"Rimac Nevera",
+"Rimac",
+"Super"
+],
+[
+"Raiden",
+"Coil",
+"Tesla Model S",
+"Tesla",
+"Esportivo"
+],
+[
+"Penetrator",
+"Ocelot",
+"Jaguar XJ220",
+"Jaguar",
+"Super"
+],
+[
+"XA-21",
+"Ocelot",
+"Jaguar C-X75",
+"Jaguar",
+"Super"
+],
+[
+"Lynx",
+"Ocelot",
+"Jaguar C-X16 (conceito)",
+"Jaguar",
+"Esportivo"
+],
+[
+"Jackal",
+"Ocelot",
+"Jaguar XF",
+"Jaguar",
+"Cupê"
+],
+[
+"Stromberg",
+"Ocelot",
+"Lotus Esprit S1 (007)",
+"Lotus",
+"Esportivo clássico"
+],
+[
+"Krieger",
+"Benefactor",
+"Mercedes-AMG Project One",
+"Mercedes-Benz",
+"Super"
+],
+[
+"LM87",
+"Benefactor",
+"Sauber-Mercedes C9",
+"Mercedes-Benz",
+"Super"
+],
+[
+"Schlagen GT",
+"Benefactor",
+"Mercedes-AMG GT",
+"Mercedes-Benz",
+"Esportivo"
+],
+[
+"Feltzer",
+"Benefactor",
+"Mercedes-Benz SL 65 AMG (R230)",
+"Mercedes-Benz",
+"Esportivo"
+],
+[
+"Surano",
+"Benefactor",
+"Mercedes-Benz SLS AMG / Jaguar F-Type",
+"Mercedes-Benz / Jaguar",
+"Esportivo"
+],
+[
+"Schwartzer",
+"Benefactor",
+"Mercedes-Benz CLS",
+"Mercedes-Benz",
+"Esportivo"
+],
+[
+"Stirling GT",
+"Benefactor",
+"Mercedes-Benz 300 SL",
+"Mercedes-Benz",
+"Esportivo clássico"
+],
+[
+"Feltzer Classic",
+"Benefactor",
+"Mercedes-Benz 190 SL",
+"Mercedes-Benz",
+"Esportivo clássico"
+],
+[
+"Glendale",
+"Benefactor",
+"Mercedes-Benz W114",
+"Mercedes-Benz",
+"Sedã"
+],
+[
+"Schafter",
+"Benefactor",
+"Mercedes-Benz Classe E (W212)",
+"Mercedes-Benz",
+"Sedã"
+],
+[
+"Panto",
+"Benefactor",
+"Smart ForTwo",
+"Smart",
+"Compacto"
+],
+[
+"Dubsta",
+"Benefactor",
+"Mercedes-Benz Classe G",
+"Mercedes-Benz",
+"SUV"
+],
+[
+"Dubsta 6x6",
+"Benefactor",
+"Mercedes-Benz G63 AMG 6x6",
+"Mercedes-Benz",
+"Off-road"
+],
+[
+"Serrano",
+"Benefactor",
+"Mercedes-Benz ML (W164)",
+"Mercedes-Benz",
+"SUV"
+],
+[
+"XLS",
+"Benefactor",
+"Mercedes-Benz GLS",
+"Mercedes-Benz",
+"SUV"
+],
+[
+"Streiter",
+"Benefactor",
+"Mercedes-AMG GLA 45",
+"Mercedes-Benz",
+"Esportivo"
+],
+[
+"811",
+"Pfister",
+"Porsche 918 Spyder",
+"Porsche",
+"Super"
+],
+[
+"Comet",
+"Pfister",
+"Porsche 911 (997)",
+"Porsche",
+"Esportivo"
+],
+[
+"Comet Retro Custom",
+"Pfister",
+"Porsche 930 Turbo",
+"Porsche",
+"Esportivo"
+],
+[
+"Comet Safari",
+"Pfister",
+"Porsche 911 Safari",
+"Porsche",
+"Esportivo"
+],
+[
+"Comet SR",
+"Pfister",
+"Porsche 911 (991)",
+"Porsche",
+"Esportivo"
+],
+[
+"Comet S2",
+"Pfister",
+"Porsche 911 (992)",
+"Porsche",
+"Esportivo"
+],
+[
+"Neon",
+"Pfister",
+"Porsche Mission E (Taycan)",
+"Porsche",
+"Esportivo"
+],
+[
+"Growler",
+"Pfister",
+"Porsche 718 Cayman",
+"Porsche",
+"Esportivo"
+],
+[
+"Astron",
+"Pfister",
+"Porsche Cayenne Coupé",
+"Porsche",
+"SUV"
+],
+[
+"9F",
+"Obey",
+"Audi R8",
+"Audi",
+"Esportivo"
+],
+[
+"9F Cabrio",
+"Obey",
+"Audi R8 Spyder",
+"Audi",
+"Esportivo"
+],
+[
+"10F",
+"Obey",
+"Audi R8 (2ª geração)",
+"Audi",
+"Esportivo"
+],
+[
+"8F Drafter",
+"Obey",
+"Audi RS7",
+"Audi",
+"Esportivo"
+],
+[
+"Omnis",
+"Obey",
+"Audi Sport quattro S1 E2",
+"Audi",
+"Esportivo"
+],
+[
+"Omnis e-GT",
+"Obey",
+"Audi e-tron GT",
+"Audi",
+"Esportivo"
+],
+[
+"Tailgater",
+"Obey",
+"Audi A6 (C6)",
+"Audi",
+"Sedã"
+],
+[
+"Rocoto",
+"Obey",
+"Audi Q7",
+"Audi",
+"SUV"
+],
+[
+"Elegy RH8",
+"Annis",
+"Nissan GT-R (R35)",
+"Nissan",
+"Esportivo"
+],
+[
+"Elegy Retro Custom",
+"Annis",
+"Nissan Skyline GT-R (R32)",
+"Nissan",
+"Esportivo"
+],
+[
+"Euros",
+"Annis",
+"Nissan 370Z",
+"Nissan",
+"Esportivo"
+],
+[
+"Remus",
+"Annis",
+"Nissan Silvia (S13)",
+"Nissan",
+"Esportivo"
+],
+[
+"ZR350",
+"Annis",
+"Mazda RX-7 (FD)",
+"Mazda",
+"Esportivo"
+],
+[
+"RE-7B",
+"Annis",
+"Mazda 787B",
+"Mazda",
+"Super"
+],
+[
+"Jester",
+"Dinka",
+"Honda NSX (conceito)",
+"Honda",
+"Esportivo"
+],
+[
+"Jester Classic",
+"Dinka",
+"Toyota Supra (A80)",
+"Toyota",
+"Esportivo"
+],
+[
+"Jester RR",
+"Dinka",
+"Toyota GR Supra (A90)",
+"Toyota",
+"Esportivo"
+],
+[
+"RT3000",
+"Dinka",
+"Honda S2000",
+"Honda",
+"Esportivo"
+],
+[
+"Sugoi",
+"Dinka",
+"Honda Civic Type R (FK8)",
+"Honda",
+"Esportivo"
+],
+[
+"Postlude",
+"Dinka",
+"Honda Prelude",
+"Honda",
+"Esportivo"
+],
+[
+"Blista",
+"Dinka",
+"Honda Civic",
+"Honda",
+"Compacto"
+],
+[
+"Blista Compact",
+"Dinka",
+"Honda CR-X",
+"Honda",
+"Compacto"
+],
+[
+"Blista Kanjo",
+"Dinka",
+"Honda Civic Type R (EK9)",
+"Honda",
+"Compacto"
+],
+[
+"Kuruma",
+"Karin",
+"Mitsubishi Lancer Evolution X",
+"Mitsubishi",
+"Esportivo"
+],
+[
+"Sultan",
+"Karin",
+"Subaru Impreza WRX",
+"Subaru",
+"Esportivo"
+],
+[
+"Sultan RS",
+"Karin",
+"Subaru Impreza WRX STI (modificado)",
+"Subaru",
+"Super"
+],
+[
+"Sultan Classic",
+"Karin",
+"Subaru Impreza (1ª geração)",
+"Subaru",
+"Esportivo"
+],
+[
+"Sultan RS Classic",
+"Karin",
+"Subaru Impreza 22B STi",
+"Subaru",
+"Esportivo"
+],
+[
+"Futo",
+"Karin",
+"Toyota Sprinter Trueno AE86",
+"Toyota",
+"Esportivo"
+],
+[
+"Futo GTX",
+"Karin",
+"Toyota Corolla Levin AE86",
+"Toyota",
+"Esportivo"
+],
+[
+"Calico GTF",
+"Karin",
+"Toyota Celica GT-Four (ST205)",
+"Toyota",
+"Esportivo"
+],
+[
+"190z",
+"Karin",
+"Datsun 240Z",
+"Datsun",
+"Esportivo clássico"
+],
+[
+"Dilettante",
+"Karin",
+"Toyota Prius",
+"Toyota",
+"Compacto"
+],
+[
+"Asterope",
+"Karin",
+"Toyota Camry",
+"Toyota",
+"Sedã"
+],
+[
+"BeeJay XL",
+"Karin",
+"Scion xB",
+"Scion",
+"SUV"
+],
+[
+"Rebel",
+"Karin",
+"Toyota Hilux",
+"Toyota",
+"Off-road"
+],
+[
+"Technical",
+"Karin",
+"Toyota Hilux (com metralhadora)",
+"Toyota",
+"Off-road"
+],
+[
+"Everon",
+"Karin",
+"Toyota Tundra",
+"Toyota",
+"Off-road"
+],
+[
+"Vectre",
+"Emperor",
+"Lexus SC300 / Toyota Soarer",
+"Lexus / Toyota",
+"Esportivo"
+],
+[
+"Habanero",
+"Emperor",
+"Lexus RX",
+"Lexus",
+"SUV"
+],
+[
+"Penumbra",
+"Maibatsu",
+"Mitsubishi Eclipse",
+"Mitsubishi",
+"Esportivo"
+],
+[
+"Massacro",
+"Dewbauchee",
+"Aston Martin Vanquish",
+"Aston Martin",
+"Esportivo"
+],
+[
+"Rapid GT",
+"Dewbauchee",
+"Aston Martin DB9",
+"Aston Martin",
+"Esportivo"
+],
+[
+"Specter",
+"Dewbauchee",
+"Aston Martin DB10",
+"Aston Martin",
+"Esportivo"
+],
+[
+"Seven-70",
+"Dewbauchee",
+"Aston Martin One-77",
+"Aston Martin",
+"Esportivo"
+],
+[
+"Vagner",
+"Dewbauchee",
+"Aston Martin Valkyrie",
+"Aston Martin",
+"Super"
+],
+[
+"Exemplar",
+"Dewbauchee",
+"Aston Martin Rapide",
+"Aston Martin",
+"Cupê"
+],
+[
+"JB 700",
+"Dewbauchee",
+"Aston Martin DB5",
+"Aston Martin",
+"Esportivo clássico"
+],
+[
+"Banshee",
+"Bravado",
+"Dodge Viper SRT-10",
+"Dodge",
+"Esportivo"
+],
+[
+"Banshee 900R",
+"Bravado",
+"Dodge Viper (modificado)",
+"Dodge",
+"Super"
+],
+[
+"Buffalo",
+"Bravado",
+"Dodge Charger (2011)",
+"Dodge",
+"Esportivo"
+],
+[
+"Buffalo S",
+"Bravado",
+"Dodge Charger SRT8",
+"Dodge",
+"Esportivo"
+],
+[
+"Buffalo STX",
+"Bravado",
+"Dodge Charger (2015+)",
+"Dodge",
+"Muscle"
+],
+[
+"Gauntlet",
+"Bravado",
+"Dodge Challenger (2008)",
+"Dodge",
+"Muscle"
+],
+[
+"Gauntlet Classic",
+"Bravado",
+"Dodge Challenger (1970)",
+"Dodge",
+"Muscle"
+],
+[
+"Gauntlet Hellfire",
+"Bravado",
+"Dodge Challenger SRT Hellcat",
+"Dodge",
+"Muscle"
+],
+[
+"Bison",
+"Bravado",
+"Dodge Ram 2500",
+"Dodge",
+"Van/Utilitário"
+],
+[
+"Gresley",
+"Bravado",
+"Dodge Durango",
+"Dodge",
+"SUV"
+],
+[
+"Rumpo",
+"Bravado",
+"Dodge Ram Van",
+"Dodge",
+"Van/Utilitário"
+],
+[
+"Youga",
+"Bravado",
+"Dodge Sportsman Van",
+"Dodge",
+"Van/Utilitário"
+],
+[
+"Duneloader",
+"Bravado",
+"Dodge Power Wagon (antiga)",
+"Dodge",
+"Off-road"
+],
+[
+"Dominator",
+"Vapid",
+"Ford Mustang (2010)",
+"Ford",
+"Muscle"
+],
+[
+"Ellie",
+"Vapid",
+"Ford Mustang Shelby GT500 'Eleanor' (1967)",
+"Ford",
+"Muscle"
+],
+[
+"Blade",
+"Vapid",
+"Ford Falcon (1964)",
+"Ford",
+"Muscle"
+],
+[
+"Hotknife",
+"Vapid",
+"Ford Model B Hot Rod (1932)",
+"Ford",
+"Muscle"
+],
+[
+"Slamvan",
+"Vapid",
+"Ford F-100 (anos 50)",
+"Ford",
+"Muscle"
+],
+[
+"Peyote",
+"Vapid",
+"Ford Thunderbird (1958)",
+"Ford",
+"Esportivo clássico"
+],
+[
+"Retinue",
+"Vapid",
+"Ford Escort Mk1",
+"Ford",
+"Esportivo clássico"
+],
+[
+"Retinue Mk II",
+"Vapid",
+"Ford Escort Mk2",
+"Ford",
+"Esportivo clássico"
+],
+[
+"Stanier",
+"Vapid",
+"Ford Crown Victoria",
+"Ford",
+"Sedã"
+],
+[
+"Speedo",
+"Vapid",
+"Ford E-Series (Econoline)",
+"Ford",
+"Van/Utilitário"
+],
+[
+"Sadler",
+"Vapid",
+"Ford F-250 Super Duty",
+"Ford",
+"Van/Utilitário"
+],
+[
+"Sandking XL",
+"Vapid",
+"Ford F-350 (elevada)",
+"Ford",
+"Off-road"
+],
+[
+"Caracara",
+"Vapid",
+"Ford F-150 Raptor",
+"Ford",
+"Off-road"
+],
+[
+"Tornado",
+"Declasse",
+"Chevrolet Bel Air (anos 50)",
+"Chevrolet",
+"Esportivo clássico"
+],
+[
+"Vigero",
+"Declasse",
+"Chevrolet Camaro (1969)",
+"Chevrolet",
+"Muscle"
+],
+[
+"Vigero ZX",
+"Declasse",
+"Chevrolet Camaro (6ª geração)",
+"Chevrolet",
+"Muscle"
+],
+[
+"Sabre Turbo",
+"Declasse",
+"Chevrolet Chevelle SS (1970)",
+"Chevrolet",
+"Muscle"
+],
+[
+"Voodoo",
+"Declasse",
+"Chevrolet Impala (1963)",
+"Chevrolet",
+"Muscle"
+],
+[
+"Impaler",
+"Declasse",
+"Chevrolet Impala (anos 60)",
+"Chevrolet",
+"Muscle"
+],
+[
+"Vamos",
+"Declasse",
+"Chevrolet Nova (1971)",
+"Chevrolet",
+"Muscle"
+],
+[
+"Yosemite",
+"Declasse",
+"Chevrolet C10 (anos 70)",
+"Chevrolet",
+"Muscle"
+],
+[
+"Premier",
+"Declasse",
+"Chevrolet Malibu",
+"Chevrolet",
+"Sedã"
+],
+[
+"Granger",
+"Declasse",
+"Chevrolet Suburban",
+"Chevrolet",
+"SUV"
+],
+[
+"Moonbeam",
+"Declasse",
+"Chevrolet Astro",
+"Chevrolet",
+"Van/Utilitário"
+],
+[
+"Burrito",
+"Declasse",
+"Chevrolet G20 Van",
+"Chevrolet",
+"Van/Utilitário"
+],
+[
+"Coquette",
+"Invetero",
+"Chevrolet Corvette C7",
+"Chevrolet",
+"Esportivo"
+],
+[
+"Coquette D10",
+"Invetero",
+"Chevrolet Corvette C8",
+"Chevrolet",
+"Esportivo"
+],
+[
+"Coquette Classic",
+"Invetero",
+"Chevrolet Corvette C2 Sting Ray",
+"Chevrolet",
+"Esportivo clássico"
+],
+[
+"Phoenix",
+"Imponte",
+"Pontiac Firebird Trans Am (1977)",
+"Pontiac",
+"Muscle"
+],
+[
+"Ruiner",
+"Imponte",
+"Pontiac Firebird (anos 80)",
+"Pontiac",
+"Muscle"
+],
+[
+"Ruiner 2000",
+"Imponte",
+"Pontiac Firebird 'KITT' (Super Máquina)",
+"Pontiac",
+"Muscle"
+],
+[
+"Dukes",
+"Imponte",
+"Dodge Charger (1970)",
+"Dodge",
+"Muscle"
+],
+[
+"Deluxo",
+"Imponte",
+"DeLorean DMC-12",
+"DeLorean",
+"Esportivo clássico"
+],
+[
+"Buccaneer",
+"Albany",
+"Buick Riviera (1971)",
+"Buick",
+"Muscle"
+],
+[
+"Hermes",
+"Albany",
+"Mercury Eight (1949)",
+"Mercury",
+"Muscle"
+],
+[
+"Emperor",
+"Albany",
+"Cadillac Fleetwood Brougham",
+"Cadillac",
+"Sedã"
+],
+[
+"Washington",
+"Albany",
+"Lincoln Town Car",
+"Lincoln",
+"Sedã"
+],
+[
+"Alpha",
+"Albany",
+"Cadillac Elmiraj (conceito)",
+"Cadillac",
+"Esportivo"
+],
+[
+"Cavalcade",
+"Albany",
+"Cadillac Escalade (2ª geração)",
+"Cadillac",
+"SUV"
+],
+[
+"Cavalcade II",
+"Albany",
+"Cadillac Escalade (3ª geração)",
+"Cadillac",
+"SUV"
+],
+[
+"Faction",
+"Willard",
+"Buick Regal Grand National",
+"Buick",
+"Muscle"
+],
+[
+"Landstalker",
+"Dundreary",
+"Lincoln Navigator",
+"Lincoln",
+"SUV"
+],
+[
+"Landstalker XL",
+"Dundreary",
+"Lincoln Navigator (2018)",
+"Lincoln",
+"SUV"
+],
+[
+"Stretch",
+"Dundreary",
+"Lincoln Town Car (limusine)",
+"Lincoln",
+"Sedã"
+],
+[
+"Virgo Classic",
+"Dundreary",
+"Lincoln Continental Mark IV",
+"Lincoln",
+"Muscle"
+],
+[
+"Windsor",
+"Enus",
+"Rolls-Royce Wraith",
+"Rolls-Royce",
+"Cupê"
+],
+[
+"Windsor Drop",
+"Enus",
+"Rolls-Royce Dawn",
+"Rolls-Royce",
+"Cupê"
+],
+[
+"Deity",
+"Enus",
+"Rolls-Royce Ghost",
+"Rolls-Royce",
+"Sedã"
+],
+[
+"Jubilee",
+"Enus",
+"Rolls-Royce Cullinan",
+"Rolls-Royce",
+"SUV"
+],
+[
+"Huntley S",
+"Enus",
+"Bentley Bentayga",
+"Bentley",
+"SUV"
+],
+[
+"Paragon R",
+"Enus",
+"Bentley Continental GT",
+"Bentley",
+"Esportivo"
+],
+[
+"Baller",
+"Gallivanter",
+"Range Rover Sport",
+"Land Rover",
+"SUV"
+],
+[
+"Baller LE",
+"Gallivanter",
+"Range Rover Sport (2014)",
+"Land Rover",
+"SUV"
+],
+[
+"Mesa",
+"Canis",
+"Jeep Wrangler",
+"Jeep",
+"SUV"
+],
+[
+"Seminole",
+"Canis",
+"Jeep Grand Cherokee",
+"Jeep",
+"SUV"
+],
+[
+"FQ 2",
+"Fathom",
+"Infiniti FX",
+"Infiniti",
+"SUV"
+],
+[
+"Patriot",
+"Mammoth",
+"Hummer H2",
+"Hummer",
+"SUV"
+],
+[
+"Patriot Stretch",
+"Mammoth",
+"Hummer H2 (limusine)",
+"Hummer",
+"SUV"
+],
+[
+"Furore GT",
+"Lampadati",
+"Maserati Alfieri (conceito)",
+"Maserati",
+"Esportivo"
+],
+[
+"Felon",
+"Lampadati",
+"Maserati GranTurismo",
+"Maserati",
+"Cupê"
+],
+[
+"Felon GT",
+"Lampadati",
+"Maserati GranCabrio",
+"Maserati",
+"Cupê"
+],
+[
+"Corsita",
+"Lampadati",
+"Maserati MC20",
+"Maserati",
+"Esportivo"
+],
+[
+"Novak",
+"Lampadati",
+"Maserati Levante",
+"Maserati",
+"SUV"
+],
+[
+"Tropos Rallye",
+"Lampadati",
+"Lancia Stratos",
+"Lancia",
+"Esportivo"
+],
+[
+"Michelli GT",
+"Lampadati",
+"Lancia Fulvia",
+"Lancia",
+"Esportivo clássico"
+],
+[
+"Sentinel",
+"Übermacht",
+"BMW Série 3 Coupé (E92)",
+"BMW",
+"Cupê"
+],
+[
+"Sentinel XS",
+"Übermacht",
+"BMW M3 (E92)",
+"BMW",
+"Cupê"
+],
+[
+"Sentinel Classic",
+"Übermacht",
+"BMW M3 (E30)",
+"BMW",
+"Esportivo"
+],
+[
+"Zion",
+"Übermacht",
+"BMW Série 6",
+"BMW",
+"Cupê"
+],
+[
+"Zion Classic",
+"Übermacht",
+"BMW M635CSi (E24)",
+"BMW",
+"Esportivo clássico"
+],
+[
+"Rebla GTS",
+"Übermacht",
+"BMW X5",
+"BMW",
+"SUV"
+],
+[
+"Fugitive",
+"Cheval",
+"Holden Commodore (VE)",
+"Holden",
+"Sedã"
+],
+[
+"Picador",
+"Cheval",
+"Holden Ute",
+"Holden",
+"Muscle"
+],
+[
+"Khamelion",
+"Hijak",
+"Fisker Karma",
+"Fisker",
+"Esportivo"
+],
+[
+"Deviant",
+"Schyster",
+"AMC Javelin",
+"AMC",
+"Muscle"
+],
+[
+"Prairie",
+"Bollokan",
+"Hyundai Tiburon",
+"Hyundai",
+"Compacto"
+],
+[
+"Issi",
+"Weeny",
+"Mini Cooper Conversível",
+"Mini",
+"Compacto"
+],
+[
+"Issi Classic",
+"Weeny",
+"Mini (clássico)",
+"Mini",
+"Compacto"
+],
+[
+"Issi Sport",
+"Weeny",
+"Mini Cooper (rali)",
+"Mini",
+"Esportivo"
+],
+[
+"Ingot",
+"Vulcar",
+"Volvo 240 Perua",
+"Volvo",
+"Sedã"
+],
+[
+"Nebula Turbo",
+"Vulcar",
+"Volvo 240 Turbo",
+"Volvo",
+"Esportivo clássico"
+],
+[
+"Cheburek",
+"Rune",
+"Lada 2101",
+"Lada",
+"Esportivo clássico"
+],
+[
+"Panthere",
+"Toundra",
+"Alpine A110",
+"Alpine",
+"Esportivo"
+],
+[
+"Deveste Eight",
+"Principe",
+"Devel Sixteen",
+"Devel",
+"Super"
+],
+[
+"Weevil",
+"BF (Bürgerfahrzeug)",
+"Volkswagen Fusca",
+"Volkswagen",
+"Compacto"
+],
+[
+"Club",
+"BF (Bürgerfahrzeug)",
+"Volkswagen Golf Mk1",
+"Volkswagen",
+"Compacto"
+],
+[
+"Surfer",
+"BF (Bürgerfahrzeug)",
+"Volkswagen Kombi (T1)",
+"Volkswagen",
+"Van/Utilitário"
+],
+[
+"Injection",
+"BF (Bürgerfahrzeug)",
+"Buggy sobre base VW Fusca",
+"Volkswagen",
+"Off-road"
+],
+[
+"Bifta",
+"BF (Bürgerfahrzeug)",
+"Meyers Manx (buggy VW)",
+"Meyers Manx",
+"Off-road"
+],
+[
+"Raptor",
+"BF (Bürgerfahrzeug)",
+"Campagna T-Rex",
+"Campagna",
+"Esportivo"
+]
+]
+}

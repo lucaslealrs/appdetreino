@@ -1,0 +1,350 @@
+<title>Acervo GTA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: uma coluna de busca no topo; resultados como "fichas de registro" com placa do carro do jogo à esquerda e o carro real à direita. */
+:root {
+  --bg: #eef1ea;        /* papel de formulário de registro */
+  --paper: #fbfcf8;
+  --ink: #18222c;
+  --muted: #5d6a70;
+  --line: #cfd6cc;
+  --plate: #f2c230;     /* amarelo de placa */
+  --plate-ink: #14202b;
+  --accent: #1f5f8b;    /* tinta azul de carimbo */
+  --hit: #fff1b8;
+  --f-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --f-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --paper: #182128; --ink: #e6ebe4; --muted: #93a1a6; --line: #2b3740;
+    --plate: #f2c230; --plate-ink: #14202b; --accent: #7fb8de; --hit: #4a3f12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --paper: #182128; --ink: #e6ebe4; --muted: #93a1a6; --line: #2b3740;
+  --plate: #f2c230; --plate-ink: #14202b; --accent: #7fb8de; --hit: #4a3f12; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--f-display); font-weight: 900; font-size: clamp(40px, 8vw, 64px); line-height: .92; margin: 0; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+h1 span { background: var(--plate); color: var(--plate-ink); padding: 0 .12em; border-radius: 4px; }
+.lede { margin: 0; color: var(--muted); max-width: 60ch; }
+
+.search { display: flex; flex-direction: column; gap: 10px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.field { position: relative; }
+#q {
+  width: 100%; font: 600 20px/1.2 var(--f-body); color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 10px; padding: 14px 46px 14px 16px; outline: none;
+}
+#q:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--plate) 70%, transparent); }
+#q::placeholder { color: var(--muted); font-weight: 500; }
+#clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font-size: 22px; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; }
+#clear:hover { background: var(--line); color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button {
+  font: 600 13px var(--f-body); border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
+  border-radius: 999px; padding: 6px 14px; cursor: pointer;
+}
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tabs button:focus-visible, .brand:focus-visible, .chip:focus-visible, #clear:focus-visible, .link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.status { font-family: var(--f-mono); font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.live { background: #2f9e5b; }
+.dot.wait { background: var(--plate); animation: pulse 1s infinite alternate; }
+@keyframes pulse { to { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .dot.wait { animation: none; } }
+
+section { display: flex; flex-direction: column; gap: 10px; }
+h2 { font-family: var(--f-display); font-weight: 700; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; margin: 6px 0 0; display: flex; gap: 10px; align-items: baseline; }
+h2 small { font-family: var(--f-mono); font-size: 12px; color: var(--muted); letter-spacing: 0; font-weight: 500; }
+
+/* ficha de carro */
+.card {
+  display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 16px; align-items: center;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+}
+.plate {
+  background: var(--plate); color: var(--plate-ink); border: 2px solid var(--plate-ink); border-radius: 8px;
+  padding: 6px 10px 5px; text-align: center; min-width: 0;
+}
+.plate .st { font: 500 10px var(--f-mono); letter-spacing: .18em; text-transform: uppercase; display: block; opacity: .75; }
+.plate .nm { font: 900 26px/1 var(--f-display); text-transform: uppercase; letter-spacing: .03em; display: block; overflow-wrap: anywhere; }
+.real { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.label { font: 500 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.real .car { font-size: 19px; font-weight: 600; line-height: 1.25; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.meta b { color: var(--ink); font-weight: 600; }
+.arrow { color: var(--accent); font-weight: 600; }
+.chip { font: 500 12px var(--f-mono); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.chip:hover { color: var(--ink); border-color: var(--ink); }
+mark { background: var(--hit); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* ficha de marca */
+.bcard { background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.bhead { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: baseline; }
+.bname { font: 900 34px/1 var(--f-display); text-transform: uppercase; }
+.breal { font-size: 22px; font-weight: 600; }
+.bobs { color: var(--muted); font-size: 14px; margin: 0; }
+.models { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* índice de marcas */
+.brands { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.brand {
+  text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  cursor: pointer; color: var(--ink); font: inherit; display: flex; flex-direction: column; gap: 1px;
+}
+.brand:hover { border-color: var(--ink); }
+.brand .g { font: 700 19px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
+.brand .r { font-size: 13px; color: var(--muted); }
+.brand .n { font: 500 11px var(--f-mono); color: var(--muted); }
+.empty { background: var(--paper); border: 1px dashed var(--line); border-radius: 12px; padding: 18px; color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.link { color: var(--accent); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 520px) {
+  .card { grid-template-columns: 1fr; gap: 10px; }
+  .plate .nm { font-size: 24px; }
+  #q { font-size: 18px; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Registro de veículos · Los Santos → mundo real</div>
+    <h1>Acervo <span>GTA</span></h1>
+    <p class="lede">Digite o nome de um carro do jogo para ver o carro real que o inspirou, ou uma marca do jogo para ver a marca real.</p>
+  </header>
+
+  <div class="search" role="search">
+    <div class="field">
+      <label for="q" class="eyebrow" style="position:absolute;left:-9999px">Buscar carro ou marca</label>
+      <input id="q" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Zentorno, Pegassi, Elegy…">
+      <button id="clear" type="button" aria-label="Limpar busca" hidden>×</button>
+    </div>
+    <div class="row">
+      <div class="tabs" role="group" aria-label="Buscar em">
+        <button type="button" data-mode="tudo" aria-pressed="true">Tudo</button>
+        <button type="button" data-mode="carros" aria-pressed="false">Carros</button>
+        <button type="button" data-mode="marcas" aria-pressed="false">Marcas</button>
+      </div>
+      <div class="status" id="status"><span class="dot"></span><span>Cópia local</span></div>
+    </div>
+  </div>
+
+  <main id="out"></main>
+
+  <footer>
+    Fonte: bancos <b>Carros GTA</b> e <b>Marcas GTA</b> no seu Notion (página “Acervo GTA”). Edite ou adicione linhas lá e recarregue esta página.
+    Inspirações reais são as mais citadas pela comunidade; vários carros do jogo misturam mais de um modelo.
+  </footer>
+</div>
+
+<script id="seed" type="application/json">/*SEED*/</script>
+<script>
+(() => {
+  const NOTION = 'Notion';
+  const VIEW_CARROS = 'view://426fd0e2-4310-8137-a79a-000cf9024d04';
+  const VIEW_MARCAS = 'view://426fd0e2-4310-8195-b3b9-000c46c2e3e7';
+
+  const $ = (s) => document.querySelector(s);
+  const out = $('#out'), q = $('#q'), clear = $('#clear'), statusEl = $('#status');
+  let mode = 'tudo';
+  try { mode = localStorage.getItem('gta-mode') || 'tudo'; } catch {}
+
+  // ---------- dados
+  const seed = JSON.parse(document.getElementById('seed').textContent);
+  let marcas = seed.marcas.map(([gta, real, obs]) => ({ gta, real, obs }));
+  let carros = seed.carros.map(([gta, marca, real, marcaReal, classe]) => ({ gta, marca, real, marcaReal, classe }));
+
+  const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const str = (v) => (v == null ? '' : typeof v === 'string' ? v : Array.isArray(v) ? v.join(', ') : String(v)).trim();
+
+  // destaca o trecho buscado (comparação sem acento/maiúsculas)
+  function hl(text, needle) {
+    text = String(text ?? '');
+    if (!needle) return esc(text);
+    let map = [], flat = '';
+    for (let i = 0; i < text.length; i++) {
+      const n = norm(text[i]);
+      for (const ch of n) { flat += ch; map.push(i); }
+    }
+    const at = flat.indexOf(needle);
+    if (at < 0) return esc(text);
+    const a = map[at], b = map[at + needle.length - 1] + 1;
+    return esc(text.slice(0, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>' + esc(text.slice(b));
+  }
+
+  function score(field, n) {
+    const f = norm(field);
+    if (!n || !f) return 0;
+    if (f === n) return 100;
+    if (f.startsWith(n)) return 80;
+    if (f.includes(n)) return 50;
+    return 0;
+  }
+  const brandKey = (s) => norm(String(s).replace(/\(.*?\)/g, ''));
+  const findMarca = (nome) => marcas.find((m) => norm(m.gta) === norm(nome) || brandKey(m.gta) === brandKey(nome));
+  const carrosDaMarca = (m) => carros.filter((c) => norm(c.marca) === norm(m.gta) || brandKey(c.marca) === brandKey(m.gta));
+
+  // ---------- render
+  function carCard(c, n) {
+    const m = findMarca(c.marca);
+    return `<article class="card">
+      <div class="plate"><span class="st">${hl(c.marca, n)}</span><span class="nm">${hl(c.gta, n)}</span></div>
+      <div class="real">
+        <span class="label">Carro real</span>
+        <span class="car">${hl(c.real || 'Sem inspiração registrada', n)}</span>
+        <div class="meta">
+          <span>Marca: <b>${esc(c.marca)}</b> <span class="arrow">→</span> <b>${hl(c.marcaReal || (m && m.real) || '—', n)}</b></span>
+          ${c.classe ? `<span>Classe: <b>${esc(c.classe)}</b></span>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function brandCard(m, n) {
+    const lista = carrosDaMarca(m).sort((a, b) => a.gta.localeCompare(b.gta, 'pt-BR'));
+    return `<article class="bcard">
+      <div class="bhead">
+        <span class="bname">${hl(m.gta, n)}</span>
+        <span class="breal"><span class="arrow">→</span> ${hl(m.real || '—', n)}</span>
+      </div>
+      ${m.obs ? `<p class="bobs">${esc(m.obs)}</p>` : ''}
+      <span class="label">${lista.length} ${lista.length === 1 ? 'carro' : 'carros'} no acervo</span>
+      <div class="models">${lista.map((c) => `<button type="button" class="chip" data-q="${esc(c.gta)}" title="${esc(c.real)}">${esc(c.gta)}</button>`).join('')}</div>
+    </article>`;
+  }
+
+  function browse() {
+    const lista = [...marcas].sort((a, b) => a.gta.localeCompare(b.gta, 'pt-BR'));
+    return `<section>
+      <h2>Marcas do jogo <small>${marcas.length} marcas · ${carros.length} carros</small></h2>
+      <div class="brands">${lista.map((m) => `<button type="button" class="brand" data-q="${esc(m.gta.replace(/\s*\(.*\)/, ''))}">
+        <span class="g">${esc(m.gta)}</span><span class="r">${esc(m.real)}</span><span class="n">${carrosDaMarca(m).length} carros</span></button>`).join('')}</div>
+    </section>`;
+  }
+
+  function render() {
+    const raw = q.value.trim();
+    const n = norm(raw);
+    clear.hidden = !raw;
+    if (!n) { out.innerHTML = browse(); return; }
+
+    let html = '';
+    const wantBrands = mode !== 'carros', wantCars = mode !== 'marcas';
+
+    // marcas: pelo nome do jogo (principal) e pelo nome real
+    let bHits = [];
+    if (wantBrands) {
+      bHits = marcas.map((m) => ({ m, s: Math.max(score(m.gta, n), score(m.real, n) * 0.6) }))
+        .filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.m.gta.localeCompare(b.m.gta));
+      if (bHits.length) html += `<section><h2>Marcas <small>${bHits.length}</small></h2>${bHits.map((x) => brandCard(x.m, n)).join('')}</section>`;
+    }
+
+    // carros: pelo nome do jogo; depois, separado, pelo nome real
+    if (wantCars) {
+      const porJogo = [], porReal = [];
+      for (const c of carros) {
+        const s = score(c.gta, n);
+        if (s) { porJogo.push({ c, s }); continue; }
+        const r = Math.max(score(c.real, n), score(c.marcaReal, n));
+        if (r) porReal.push({ c, s: r });
+      }
+      const ord = (a, b) => b.s - a.s || a.c.gta.localeCompare(b.c.gta, 'pt-BR');
+      porJogo.sort(ord); porReal.sort(ord);
+      if (porJogo.length) html += `<section><h2>Carros do jogo <small>${porJogo.length}</small></h2>${porJogo.map((x) => carCard(x.c, n)).join('')}</section>`;
+      // se o termo é uma marca do jogo, a lista de carros já aparece na ficha da marca
+      if (porReal.length && !bHits.some((x) => x.s >= 80)) {
+        html += `<section><h2>Pelo nome real <small>${porReal.length}</small></h2><p class="note">Carros do jogo cujo modelo ou marca real combina com “${esc(raw)}”.</p>${porReal.slice(0, 60).map((x) => carCard(x.c, n)).join('')}</section>`;
+      }
+    }
+
+    out.innerHTML = html || `<div class="empty">Nada encontrado para “${esc(raw)}”. Confira a grafia ou <button type="button" class="link" data-q="">veja todas as marcas</button>. Se for um carro que ainda não está no acervo, adicione uma linha no banco <b>Carros GTA</b> do Notion.</div>`;
+  }
+
+  // ---------- eventos
+  let t;
+  q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 60); });
+  clear.addEventListener('click', () => { q.value = ''; render(); q.focus(); });
+  out.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-q]');
+    if (!b) return;
+    q.value = b.dataset.q; render(); window.scrollTo({ top: 0 }); q.focus();
+  });
+  document.querySelectorAll('.tabs button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    b.addEventListener('click', () => {
+      mode = b.dataset.mode;
+      try { localStorage.setItem('gta-mode', mode); } catch {}
+      document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    });
+  });
+
+  function setStatus(kind, text) {
+    statusEl.innerHTML = `<span class="dot ${kind}"></span><span></span>`;
+    statusEl.lastChild.textContent = text;
+  }
+
+  // ---------- Notion (conector do próprio usuário)
+  const MSG = {
+    needs_reauth: 'Reconecte o Notion em Configurações → Conectores',
+    server_not_connected: 'Notion não conectado · usando cópia local',
+    not_granted: 'Acesso ao Notion negado · usando cópia local',
+    approval_required: 'Aguardando sua permissão para o Notion',
+  };
+
+  async function lerView(mcp, view) {
+    const rows = [];
+    let cursor;
+    for (let i = 0; i < 30; i++) {
+      const data = { mode: 'view', view_url: view, page_size: 100 };
+      if (cursor) data.start_cursor = cursor;
+      const r = await mcp.callTool(NOTION, 'notion-query-data-sources', { data });
+      const p = r && (r.payload ?? r);
+      rows.push(...((p && p.results) || []));
+      if (!p || !p.has_more || !p.next_cursor) break;
+      cursor = p.next_cursor;
+    }
+    return rows;
+  }
+
+  async function syncNotion() {
+    if (!window.claude || !window.claude.use) return;
+    const mcp = await window.claude.use('mcp');
+    if (!mcp) return;
+    setStatus('wait', 'Lendo do Notion…');
+    try {
+      const [rc, rm] = await Promise.all([lerView(mcp, VIEW_CARROS), lerView(mcp, VIEW_MARCAS)]);
+      const nc = rc.map((r) => ({ gta: str(r['Carro GTA']), marca: str(r['Marca GTA']), real: str(r['Carro real']), marcaReal: str(r['Marca real']), classe: str(r['Classe']) })).filter((c) => c.gta);
+      const nm = rm.map((r) => ({ gta: str(r['Marca GTA']), real: str(r['Marca real']), obs: str(r['Observação']) })).filter((m) => m.gta);
+      if (!nc.length) throw { code: 'vazio' };
+      carros = nc; if (nm.length) marcas = nm;
+      setStatus('live', `Notion · ${carros.length} carros`);
+      render();
+    } catch (e) {
+      const code = e && e.code;
+      setStatus('', MSG[code] || (code === 'vazio' ? 'Notion vazio · usando cópia local' : 'Notion indisponível · usando cópia local'));
+    }
+  }
+
+  render();
+  syncNotion();
+})();
+</script>
